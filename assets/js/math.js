@@ -1,0 +1,23 @@
+// Renders $...$ and $$...$$ on note pages with the vendored KaTeX.
+document.addEventListener("DOMContentLoaded", function () {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: "$$", right: "$$", display: true },
+      { left: "$", right: "$", display: false }
+    ],
+    macros: {
+      "\\R": "\\mathbf{R}",
+      "\\Cn": "\\mathbf{C}",
+      "\\Cm": "\\mathcal{C}",
+      "\\Ob": "\\mathcal{O}",
+      "\\col": "\\operatorname{col}",
+      "\\rank": "\\operatorname{rank}",
+      "\\Span": "\\operatorname{span}",
+      "\\diag": "\\operatorname{diag}",
+      "\\adj": "\\operatorname{adj}",
+      "\\range": "\\operatorname{range}",
+      "\\dom": "\\operatorname{\\mathbf{dom}}"
+    },
+    throwOnError: false
+  });
+});

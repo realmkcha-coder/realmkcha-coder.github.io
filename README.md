@@ -9,10 +9,14 @@ index.html        홈: 소개 + 연구/예술 요약
 research.html     제어공학 연구 (관심사, 프로젝트, 논문, 경력, 학력)
 art.html          예술 활동 (시)
 poem-kkeut.html   시 「끝」 (원고 쪽 배치 그대로)
+notes.html        수학 노트 목록 (Notes on Mathematics and Its Applications)
+notes/            노트 본문 (한국어, KaTeX로 수식 렌더링: $...$, $$...$$)
 ko/               한국어판 (같은 파일 이름, 각 페이지 상단에서 English ↔ 한국어 전환)
 assets/css/style.css   공통 스타일 (색과 글꼴은 맨 위 :root 에서 변경)
 assets/js/plotter.js   홈 화면의 위상 평면 그림 (감쇠 진동자 궤적)
-assets/img/            작품 이미지 넣는 곳
+assets/img/            작품 이미지 넣는 곳 (notes/ 아래는 노트 그림)
+assets/js/math.js      노트 페이지 수식 렌더링 설정 (KaTeX 매크로)
+assets/vendor/katex/   KaTeX 0.16 (외부 CDN 없이 사이트에 포함)
 ```
 
 ## 배포 (GitHub Pages)

@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controllability, observability와 cyclic vector — Minkyu Cha</title>
+  <meta name="description" content="Controllability matrix를 선형대수의 cyclic subspace로 읽기: Kalman rank condition, controllable canonical form, Kalman decomposition, observability와 duality, invariant factor.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Serif+KR:wght@400;600&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script defer src="../assets/vendor/katex/katex.min.js"></script>
+  <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/js/math.js"></script>
+</head>
+<body class="page--notes">
+<div class="wrap">
+
+  <header class="site-header" lang="en">
+    <a class="site-name" href="../">Minkyu Cha</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../research.html">Research</a></li>
+        <li><a href="../art.html">Art</a></li>
+        <li><a href="../notes.html" aria-current="page">Notes</a></li>
+        <li class="lang"><a href="../ko/notes.html" lang="ko" hreflang="ko">한국어</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <header class="page-head note-head">
+      <h1>Controllability, observability와 cyclic vector</h1>
+      <p class="note-meta">Minkyu Cha · 2026년 12월 5일</p>
+      <p class="keywords"><strong>Keywords</strong> state-space system ($\dot x = Ax + bu$, $y = c^T x$), cyclic subspace $Z(b;A)$ ($b$에 $A$를 계속 적용해서 얻는 공간), $A$-annihilator, cyclic vector (minimal polynomial = characteristic polynomial일 때만 존재), controllability matrix (column space = reachable set), Kalman rank condition, companion matrix, controllable canonical form, Kalman decomposition (invariant subspace로 쪼개기), observability matrix (kernel = unobservable subspace), duality ($A \leftrightarrow A^T$), multi-input system과 invariant factor (필요한 input 개수 = 최대 geometric multiplicity)</p>
+    </header>
+
+    <div class="note">
+      <nav class="note-toc" aria-label="목차">
+        <p>Contents</p>
+        <ol>
+          <li><a href="#s0">0. 왜 필요한가</a></li>
+          <li><a href="#s1">1. Setting: state-space system</a></li>
+          <li><a href="#s2">2. 정의</a></li>
+          <li><a href="#s3">3. 선형대수 준비</a></li>
+          <li><a href="#s4">4. Reachable set = $\Cm$의 column space</a></li>
+          <li><a href="#s5">5. 정리: controllable ⇔ $b$가 cyclic vector</a></li>
+          <li><a href="#s6">6. Controllable canonical form</a></li>
+          <li><a href="#s7">7. 예시</a></li>
+          <li><a href="#s8">8. Input 하나로는 절대 안 되는 경우</a></li>
+          <li><a href="#s9">9. Kalman decomposition</a></li>
+          <li><a href="#s10">10. Observability와 duality</a></li>
+          <li><a href="#s11">11. Multi-input과 invariant factor</a></li>
+          <li><a href="#s12">12. 대응표와 요약</a></li>
+          <li><a href="#sA">A. Continuous-time에서도</a></li>
+          <li><a href="#sB">B. Minimal과 characteristic polynomial</a></li>
+        </ol>
+      </nav>
+
+      <article class="note-body">
+
+        <section id="s0">
+          <h2><span class="num">0.</span>왜 필요한가</h2>
+          <p>Modern control theory에서는 controllability를 다음 계산으로 판정한다:</p>
+          $$\Cm = \begin{bmatrix} b & Ab & A^2 b & \cdots & A^{n-1}b \end{bmatrix}, \qquad \text{controllable} \iff \rank \Cm = n.$$
+          <p>이 행렬은 계산 공식처럼 보이지만, 사실 선형대수의 <strong>cyclic subspace</strong> $Z(b;A)$를 행렬로 적은 것이다 <a class="xref" href="#s2">[→ 2절]</a>. 그래서</p>
+          $$\text{controllable} \iff b\text{가 } A\text{의 cyclic vector}$$
+          <p>이고, 이로부터 controllable canonical form <a class="xref" href="#s6">[→ 6절]</a>, 입력 하나로는 절대 control할 수 없는 system <a class="xref" href="#s8">[→ 8절]</a>, observability <a class="xref" href="#s10">[→ 10절]</a>, input이 여러 개인 경우 <a class="xref" href="#s11">[→ 11절]</a>가 모두 Hoffman &amp; Kunze 7장의 정리들로 설명된다. 이 문서는 그 연결을 순서대로 정리한다.</p>
+        </section>
+
+        <section id="s1">
+          <h2><span class="num">1.</span>Setting: state-space system</h2>
+          $$\dot x(t) = Ax(t) + b\,u(t), \qquad y(t) = c^T x(t), \qquad A \in \R^{n\times n},\ b, c \in \R^n,\ u(t), y(t) \in \R.$$
+          <ul>
+            <li>$x$: state (예: 위치, 속도). $n$차원이다.</li>
+            <li>$u$: input. 우리가 고르는 손잡이. 여기서는 하나(single-input)이다.</li>
+            <li>$y$: output. 우리가 측정할 수 있는 값. 여기서는 하나(single-output)이다.</li>
+            <li>$A$: system 내부의 연결. state의 각 성분이 서로를 어떻게 바꾸는지를 나타내는 <strong>linear operator</strong>이다.</li>
+            <li>$b$: input이 state를 <strong>어느 방향으로</strong> 미는지. $c$: state의 어느 성분 조합을 측정하는지.</li>
+          </ul>
+          <p><span class="lead-in">Discrete-time 버전.</span> 직관을 잡기 쉬워서 증명에서는 주로 이쪽을 쓴다:</p>
+          $$x[k+1] = Ax[k] + b\,u[k], \qquad y[k] = c^T x[k].$$
+          <p>Continuous-time에서도 결론은 똑같다 <a class="xref" href="#sA">[→ A]</a>.</p>
+        </section>
+
+        <section id="s2">
+          <h2><span class="num">2.</span>정의</h2>
+          <div class="box box--def">
+            <p class="box-title">Cyclic subspace, $A$-annihilator, cyclic vector (H&amp;K 7.1)</p>
+            <p>$V = \R^n$, $A$를 $V$ 위의 linear operator, $\alpha \in V$라 하자.</p>
+            <ul>
+              <li><strong>Cyclic subspace</strong><sup class="fn"><a href="#fn1" id="fnref1">(주1)</a></sup><strong>:</strong> $Z(\alpha;A) = \Span\{\alpha, A\alpha, A^2\alpha, \dots\} = \{g(A)\alpha \mid g\text{는 다항식}\}$.</li>
+              <li><strong>$A$-annihilator</strong><sup class="fn"><a href="#fn2" id="fnref2">(주2)</a></sup> $p_\alpha$: $g(A)\alpha = 0$을 만족하는 다항식 $g$들 중 차수가 가장 낮은 monic 다항식.</li>
+              <li><strong>Cyclic vector:</strong> $Z(\alpha;A) = V$이면 $\alpha$를 $A$의 cyclic vector라 한다.</li>
+            </ul>
+          </div>
+          <div class="box box--aside">
+            <p id="fn1"><span class="lead-in" style="color:var(--madder)">(주1) Subspace.</span> Vector space $V$의 부분집합 $W$가 다음 세 조건을 만족하면 $W$를 $V$의 <strong>subspace</strong>라 한다.</p>
+            <ol class="alpha">
+              <li><span class="lab">(a)</span><span>$0 \in W$.</span></li>
+              <li><span class="lab">(b)</span><span>더하기에 닫혀 있다: $u, w \in W \Rightarrow u + w \in W$.</span></li>
+              <li><span class="lab">(c)</span><span>스칼라배에 닫혀 있다: $w \in W,\ c \in F \Rightarrow cw \in W$.</span></li>
+            </ol>
+            <p>(b), (c)를 합쳐 “선형결합에 닫혀 있다”고 말한다. 그러면 $W$ 자체가 vector space가 된다. 어떤 vector들의 span은 항상 subspace이므로 $Z(\alpha;A)$는 subspace이다. 추가로 $AW \subseteq W$ (즉 $w \in W \Rightarrow Aw \in W$)이면 $W$를 <strong>$A$-invariant subspace</strong>라 한다. $Z(\alpha;A)$는 $A$-invariant이다: 원소 $g(A)\alpha$에 $A$를 적용하면 $(xg)(A)\alpha$로 다시 $Z(\alpha;A)$의 원소이다.</p>
+            <p id="fn2"><span class="lead-in" style="color:var(--madder)">(주2) Annihilator.</span> “annihilate”는 “0으로 만든다”는 뜻이다. 다항식 $g$가 vector $\alpha$를 <strong>annihilate</strong>한다는 것은 $g(A)\alpha = 0$이라는 것이다. 이런 다항식 전체의 집합</p>
+            $$M(\alpha;A) = \{\, g \mid g(A)\alpha = 0 \,\}$$
+            <p>을 $\alpha$의 <strong>$A$-annihilator (ideal)</strong>이라 한다. 이 집합은 다항식끼리 더해도, 임의의 다항식을 곱해도 다시 그 안에 들어가는 <strong>ideal</strong>이다 ($g(A)\alpha = 0$이면 $(hg)(A)\alpha = h(A)\,g(A)\alpha = h(A)\,0 = 0$). 그래서 이 안의 모든 다항식은 가장 낮은 차수의 monic 다항식 하나의 배수가 되고, 그 monic 다항식이 위 정의의 $p_\alpha$이다 (자세한 증명은 <a class="xref" href="#sB4">[→ B.4]</a>). H&amp;K는 집합과 그 generator를 둘 다 “$A$-annihilator”라고 부른다.</p>
+            <ul>
+              <li>예: $A = \diag(1,2)$, $\alpha = e_1$이면 $(A - I)e_1 = 0$이므로 $p_\alpha = x - 1$. $\alpha = (1,1)^T$이면 $p_\alpha = (x-1)(x-2)$.</li>
+              <li>주의: H&amp;K 3.5절의 “annihilator of a subspace” $S^0$ (dual space에서 $S$를 0으로 보내는 linear functional들의 집합)과는 다른 개념이다. 둘 다 “0으로 만드는 것들의 모임”이라는 같은 단어를 쓸 뿐이다.</li>
+            </ul>
+          </div>
+          <p><span class="lead-in">의미.</span> $Z(\alpha;A)$는 “$\alpha$에서 출발해서 $A$를 몇 번이든 적용하고, 그 결과들을 선형결합해서 갈 수 있는 모든 곳”이다. $\alpha$를 포함하는 가장 작은 $A$-invariant subspace이기도 하다.</p>
+          <div class="box box--def">
+            <p class="box-title">Controllability, observability</p>
+            <ul>
+              <li><strong>Controllable:</strong> 임의의 초기 state $x_0$와 임의의 목표 state $x^\star$에 대해, 유한 시간 안에 $x_0$를 $x^\star$로 보내는 input $u$가 존재한다.</li>
+              <li><strong>Observable:</strong> $u = 0$일 때, 유한 시간 동안의 output $y$만 보고 초기 state $x_0$를 유일하게 알아낼 수 있다.</li>
+            </ul>
+            <p><strong>Controllability matrix와 observability matrix:</strong></p>
+            $$\Cm = \begin{bmatrix} b & Ab & \cdots & A^{n-1}b \end{bmatrix}, \qquad \Ob = \begin{bmatrix} c^T \\ c^T A \\ \vdots \\ c^T A^{n-1} \end{bmatrix}.$$
+          </div>
+          <p><span class="lead-in">주의 (용어).</span> “$\Cm$가 controllable”이 아니라 “system $(A, b)$가 controllable”이다. $\Cm$의 rank는 그것을 판정하는 test이다.</p>
+        </section>
+
+        <section id="s3">
+          <h2><span class="num">3.</span>선형대수 준비: H&amp;K 7장에서 가져올 정리</h2>
+
+          <h3 id="s3-1"><span class="num">3.1</span>Theorem 1: cyclic subspace의 basis</h3>
+          <div class="box box--thm">
+            <p class="box-title">명제 (H&amp;K 7.1 Theorem 1)</p>
+            <p>$k = \deg p_\alpha$라 하면</p>
+            <ol class="alpha">
+              <li><span class="lab">(i)</span><span>$\alpha, A\alpha, \dots, A^{k-1}\alpha$는 $Z(\alpha;A)$의 basis이다. 따라서 $\dim Z(\alpha;A) = \deg p_\alpha$.</span></li>
+              <li><span class="lab">(ii)</span><span>$p_\alpha$는 restriction $A|_{Z(\alpha;A)}$의 minimal polynomial이다.</span></li>
+            </ol>
+          </div>
+          <p><span class="proof-head">증명.</span> (i)만 다시 적는다. (ii)는 H&amp;K 7.1 Theorem 1 참고.</p>
+          <ol class="steps">
+            <li><div><strong>Span 한다.</strong> $Z$의 원소는 $g(A)\alpha$ 꼴이다. $g$를 $p_\alpha$로 나누면 $g = q\,p_\alpha + r$, $\deg r \lt k$.</div></li>
+            <li><div>$g(A)\alpha = q(A)\,p_\alpha(A)\alpha + r(A)\alpha = q(A)\,0 + r(A)\alpha = r(A)\alpha$.</div></li>
+            <li><div>$r(A)\alpha$는 $\alpha, \dots, A^{k-1}\alpha$의 선형결합이다 ($\deg r \lt k$이므로). 따라서 이 $k$개가 $Z$를 span 한다.</div></li>
+            <li><div><strong>Linearly independent.</strong> $a_0\alpha + \cdots + a_{k-1}A^{k-1}\alpha = 0$이라 하자. $h(x) = a_0 + \cdots + a_{k-1}x^{k-1}$로 두면 $h(A)\alpha = 0$.</div></li>
+            <li><div>$h \ne 0$이면 차수가 $k$보다 작은 다항식이 $\alpha$를 annihilate하므로 $p_\alpha$가 가장 낮은 차수라는 정의에 모순. 따라서 $h = 0$, 즉 모든 $a_i = 0$. <span class="qed">∎</span></div></li>
+          </ol>
+
+          <h3 id="s3-2"><span class="num">3.2</span>Cyclic vector가 존재할 조건</h3>
+          <div class="box box--thm">
+            <p class="box-title">명제 (H&amp;K 7.1)</p>
+            <p>$A$의 minimal polynomial을 $p$, characteristic polynomial을 $f$라 하면</p>
+            $$A\text{가 cyclic vector를 가진다} \iff p = f.$$
+          </div>
+          <p>이 문서에서 쓰는 것은 (⇒) 방향이므로 그쪽만 증명한다. (⇐)는 cyclic decomposition theorem (H&amp;K 7.2)에서 나온다. Minimal polynomial, characteristic polynomial의 정의와 $p \mid f$인 이유는 <a class="xref" href="#sB">[→ B]</a>에 자세히 정리했다.</p>
+          <p><span class="proof-head">증명.</span> (⇒)</p>
+          <ol class="steps">
+            <li><div>$\alpha$가 cyclic vector라 하자. 그러면 $Z(\alpha;A) = V$이므로 Theorem 1 (i)에서 $\deg p_\alpha = \dim V = n$.</div></li>
+            <li><div>Theorem 1 (ii)에서 $p_\alpha$는 $A|_{Z(\alpha;A)} = A|_V = A$의 minimal polynomial이다. 즉 $p_\alpha = p$, 따라서 $\deg p = n$.</div></li>
+            <li><div>Cayley–Hamilton에 의해 $p$는 $f$를 나누고 <a class="xref" href="#sB6">[→ B.6]</a>, 둘 다 monic이며 $\deg p = n = \deg f$. 따라서 $p = f$. <span class="qed">∎</span></div></li>
+          </ol>
+
+          <h3 id="s3-3"><span class="num">3.3</span>Companion matrix</h3>
+          <div class="box box--def">
+            <p class="box-title">Companion matrix (H&amp;K 7.1)</p>
+            <p>monic 다항식 $f(x) = x^n + c_{n-1}x^{n-1} + \cdots + c_1 x + c_0$의 companion matrix:</p>
+            $$A_f = \begin{bmatrix} 0 & 0 & \cdots & 0 & -c_0 \\ 1 & 0 & \cdots & 0 & -c_1 \\ 0 & 1 & \cdots & 0 & -c_2 \\ \vdots & & \ddots & & \vdots \\ 0 & 0 & \cdots & 1 & -c_{n-1} \end{bmatrix}.$$
+          </div>
+          <div class="box box--thm">
+            <p class="box-title">명제 (H&amp;K 7.1 Theorem 2)</p>
+            <p>$\alpha$가 $A$의 cyclic vector이면, ordered basis $\mathcal{B} = \{\alpha, A\alpha, \dots, A^{n-1}\alpha\}$에 대한 $A$의 matrix는 $f$의 companion matrix $A_f$이다.</p>
+          </div>
+          <p class="proof-head">증명.</p>
+          <ol class="steps">
+            <li><div>$\alpha_j = A^{j-1}\alpha$ ($j = 1, \dots, n$)로 쓰자. $\mathcal{B}$가 basis인 것은 Theorem 1 (i)과 $\deg p_\alpha = n$에서 나온다.</div></li>
+            <li><div>Matrix의 $j$번째 column은 $A\alpha_j$를 basis로 쓴 좌표이다.</div></li>
+            <li><div>$j \lt n$이면 $A\alpha_j = A^j\alpha = \alpha_{j+1}$. 좌표는 $(j+1)$번째 성분만 1. 그래서 대각선 바로 아래에 1이 놓인다.</div></li>
+            <li><div><p>$j = n$이면 $A\alpha_n = A^n\alpha$. 3.2절에서 $p_\alpha = p = f$이므로 $f(A)\alpha = 0$, 즉</p>
+              $$A^n\alpha = -c_0\alpha - c_1 A\alpha - \cdots - c_{n-1}A^{n-1}\alpha = -c_0\alpha_1 - c_1\alpha_2 - \cdots - c_{n-1}\alpha_n.$$
+              <p>좌표는 $(-c_0, -c_1, \dots, -c_{n-1})$이고, 이것이 마지막 column이다. <span class="qed">∎</span></p></div></li>
+          </ol>
+        </section>
+
+        <section id="s4">
+          <h2><span class="num">4.</span>Reachable set = $\Cm$의 column space</h2>
+          <div class="box box--thm">
+            <p class="box-title">명제</p>
+            <p>Discrete-time system에서 $x[0] = 0$으로 출발할 때, $k$ step 후 도달 가능한 state들의 집합을 $\mathcal{R}_k$라 하면</p>
+            $$\mathcal{R}_k = \Span\{b, Ab, \dots, A^{k-1}b\}, \qquad \mathcal{R}_k = \mathcal{R}_n = \col(\Cm) = Z(b;A) \quad (k \ge n).$$
+          </div>
+          <p class="proof-head">증명.</p>
+          <ol class="steps">
+            <li><div><strong>1 step:</strong> $x[1] = A\cdot 0 + b\,u[0] = b\,u[0]$. input은 $b$ 방향으로만 밀 수 있다.</div></li>
+            <li><div><strong>2 step:</strong> $x[2] = Ax[1] + b\,u[1] = Ab\,u[0] + b\,u[1]$. 처음 $b$ 방향으로 민 것을 dynamics $A$가 $Ab$ 방향으로 옮겨 놓았고, 거기에 새로 $b$ 방향으로 한 번 더 민 것이다.</div></li>
+            <li><div><p><strong>$k$ step:</strong> 귀납적으로</p>
+              $$x[k] = A^{k-1}b\,u[0] + A^{k-2}b\,u[1] + \cdots + b\,u[k-1] = \begin{bmatrix} b & Ab & \cdots & A^{k-1}b \end{bmatrix} \begin{bmatrix} u[k-1] \\ \vdots \\ u[0] \end{bmatrix}.$$
+              <p>$u[0], \dots, u[k-1]$은 아무 실수나 고를 수 있으므로 $\mathcal{R}_k = \Span\{b, \dots, A^{k-1}b\}$.</p></div></li>
+            <li><div><strong>$k \ge n$이면 더 늘지 않는다.</strong> Cayley–Hamilton에서 $f(A) = 0$이므로 $A^n b$는 $b, \dots, A^{n-1}b$의 선형결합이다. 양변에 $A$를 곱하면 $A^{n+1}b$도 $Ab, \dots, A^n b$의 선형결합이고, $A^n b$를 다시 바꿔 넣으면 $b, \dots, A^{n-1}b$의 선형결합이다. 반복하면 모든 $A^m b$ ($m \ge n$)가 그렇다.</div></li>
+            <li><div>따라서 $\mathcal{R}_k = \mathcal{R}_n = \col(\Cm)$이고, 이것은 정의상 $\Span\{b, Ab, A^2b, \dots\} = Z(b;A)$이다. <span class="qed">∎</span></div></li>
+          </ol>
+          <figure>
+            <img src="../assets/img/notes/reach.png" width="500" alt="원점에서 b와 Ab가 뻗어 나가고, 두 방향의 선형결합 x[2] = Ab u[0] + b u[1]이 평면 Z(b;A) = col(C) 위에 놓인 그림">
+            <figcaption>(그림: $n = 2$에서 $b, Ab$가 독립이면 두 방향의 선형결합으로 평면 전체에 도달한다.)</figcaption>
+          </figure>
+          <p><span class="lead-in">직관.</span> 핸들은 $b$ 방향 하나뿐이지만, system 내부의 연결 $A$가 그 힘을 $Ab, A^2b, \dots$ 방향으로 퍼뜨려 준다. 기다려서 새로 생기는 방향은 최대 $n-1$개이고, 그 이후는 Cayley–Hamilton 때문에 새 방향이 없다.</p>
+        </section>
+
+        <section id="s5">
+          <h2><span class="num">5.</span>정리: controllable ⇔ $b$가 cyclic vector</h2>
+          <div class="box box--thm">
+            <p class="box-title">정리 (Kalman rank condition의 선형대수 버전)</p>
+            $$(A,b)\ \text{controllable} \iff \rank \Cm = n \iff Z(b;A) = \R^n \iff b\text{가 } A\text{의 cyclic vector}.$$
+          </div>
+          <p class="proof-head">증명.</p>
+          <ol class="steps">
+            <li><div><p><strong>(⇐) $\rank \Cm = n$이면 controllable.</strong> 초기 state $x_0$, 목표 $x^\star$가 주어졌다고 하자. $n$ step 후의 state는</p>
+              $$x[n] = A^n x_0 + \Cm\,\mathbf{u}, \qquad \mathbf{u} = (u[n-1], \dots, u[0])^T.$$
+              <p>($x_0$가 0이 아닐 때 4절 3단계 식에 $A^n x_0$ 항이 더해진 것.)</p></div></li>
+            <li><div>$\Cm$가 $n\times n$이고 rank $n$이므로 invertible. $\mathbf{u} = \Cm^{-1}(x^\star - A^n x_0)$로 고르면 $x[n] = x^\star$.</div></li>
+            <li><div><strong>(⇒) $\rank \Cm \lt n$이면 controllable이 아니다.</strong> $x_0 = 0$으로 두면 4절에서 몇 step이 지나도 $x[k] \in \col(\Cm)$이고, 이것은 $\R^n$보다 작은 subspace이다. 그 밖의 $x^\star$에는 절대 도달할 수 없다.</div></li>
+            <li><div><strong>나머지 동치.</strong> $\rank \Cm = n \iff \col(\Cm) = \R^n \iff Z(b;A) = \R^n$ (4절). 마지막은 cyclic vector의 정의 그 자체이다. <span class="qed">∎</span></div></li>
+          </ol>
+          <p><span class="lead-in">참고.</span> Control 교과서(Ogata, Chen 등)에는 “$\rank \Cm = n$”으로만 나오고 “cyclic vector”라는 말은 거의 쓰지 않는다. 수학적인 system theory 책(Wonham, <em>Linear Multivariable Control</em>; Sontag, <em>Mathematical Control Theory</em>)은 이 cyclic 관점으로 설명한다.</p>
+        </section>
+
+        <section id="s6">
+          <h2><span class="num">6.</span>Controllable canonical form</h2>
+
+          <h3 id="s6-1"><span class="num">6.1</span>$\Cm$를 basis로 쓰면 companion matrix</h3>
+          <div class="box box--thm">
+            <p class="box-title">명제</p>
+            <p>$(A, b)$가 controllable이면</p>
+            $$\Cm^{-1}A\,\Cm = A_f\ \text{(companion matrix)}, \qquad \Cm^{-1}b = e_1 = (1, 0, \dots, 0)^T.$$
+          </div>
+          <p class="proof-head">증명.</p>
+          <ol class="steps">
+            <li><div>5절에서 $b$는 cyclic vector이다.</div></li>
+            <li><div>3.3절의 명제를 $\alpha = b$로 쓰면, basis $\{b, Ab, \dots, A^{n-1}b\}$에서 $A$의 matrix가 $A_f$이다.</div></li>
+            <li><div>이 basis를 column으로 늘어놓은 change-of-basis matrix가 정확히 $\Cm$이다. 따라서 새 좌표에서의 matrix는 $\Cm^{-1}A\Cm = A_f$.</div></li>
+            <li><div>$b$는 basis의 첫 번째 vector이므로 좌표가 $e_1$, 즉 $\Cm^{-1}b = e_1$. <span class="qed">∎</span></div></li>
+          </ol>
+          <p>Control 쪽에서는 이 형태를 보통 <strong>controllability canonical form</strong>이라 부른다.</p>
+
+          <h3 id="s6-2"><span class="num">6.2</span>교과서의 controllable canonical form</h3>
+          <p>Ogata 등의 교과서에는 계수가 <strong>마지막 row</strong>에 오는 형태가 나온다:</p>
+          $$A_c = \begin{bmatrix} 0 & 1 & 0 & \cdots & 0 \\ 0 & 0 & 1 & \cdots & 0 \\ \vdots & & & \ddots & \vdots \\ 0 & 0 & 0 & \cdots & 1 \\ -c_0 & -c_1 & -c_2 & \cdots & -c_{n-1} \end{bmatrix}, \qquad b_c = \begin{bmatrix} 0 \\ \vdots \\ 0 \\ 1 \end{bmatrix}.$$
+          <p>이는 basis만 바꾼 것이다. $T = \Cm W$,</p>
+          $$W = \begin{bmatrix} c_1 & c_2 & \cdots & c_{n-1} & 1 \\ c_2 & c_3 & \cdots & 1 & 0 \\ \vdots & & \iddots & & \vdots \\ c_{n-1} & 1 & \cdots & 0 & 0 \\ 1 & 0 & \cdots & 0 & 0 \end{bmatrix}$$
+          <p>로 두면 $T^{-1}AT = A_c$, $T^{-1}b = b_c$이다. $W$는 계수들로 만든 invertible 삼각 모양 행렬이므로 $T$의 column들도 여전히 $Z(b;A) = \R^n$의 basis이다. 즉 $A_c$는 $A_f$의 transpose를 basis 순서를 뒤집어 본 것이고, 둘 다 같은 cyclic vector에서 나온 companion matrix 계열이다.</p>
+          <p><span class="lead-in">왜 이 모양을 좋아하나.</span> $A_c$로 쓰면 state가 $x_1, x_2 = \dot x_1, \dots, x_n = x_1^{(n-1)}$이 되어 미분방정식 $x_1^{(n)} + c_{n-1}x_1^{(n-1)} + \cdots + c_0 x_1 = u$와 바로 대응한다. 또 state feedback $u = -Kx$를 쓰면 마지막 row만 바뀌므로 pole placement가 쉽다.</p>
+        </section>
+
+        <section id="s7">
+          <h2><span class="num">7.</span>예시</h2>
+
+          <h3 id="s7-1"><span class="num">7.1</span>예 1: diagonal system</h3>
+          $$A = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}, \qquad b = \begin{bmatrix} 1 \\ 1 \end{bmatrix}.$$
+          <ol class="steps">
+            <li><div><p>$Ab = (1, 2)^T$이므로</p>
+              $$\Cm = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}, \qquad \det\Cm = 2 - 1 = 1 \ne 0.$$
+              <p>controllable이고, $b$는 cyclic vector이다.</p></div></li>
+            <li><div>$f(x) = (x-1)(x-2) = x^2 - 3x + 2$이므로 $c_0 = 2$, $c_1 = -3$. 이 경우 $p = f$ (서로 다른 eigenvalue)이므로 3.2절과도 맞는다.</div></li>
+            <li><div>확인: $A^2 b = (1, 4)^T$이고 $-2b + 3Ab = (-2 + 3, -2 + 6)^T = (1, 4)^T$. 따라서 $A^2 b = -c_0 b - c_1 Ab$.</div></li>
+            <li><div><p>6.1절에서</p>
+              $$\Cm^{-1}A\,\Cm = \begin{bmatrix} 0 & -2 \\ 1 & 3 \end{bmatrix}.$$</div></li>
+            <li><div><p>6.2절에서 $W = \begin{bmatrix} c_1 & 1 \\ 1 & 0 \end{bmatrix}$이고</p>
+              $$T = \Cm W = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}\begin{bmatrix} -3 & 1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} -2 & 1 \\ -1 & 1 \end{bmatrix}, \qquad T^{-1}AT = \begin{bmatrix} 0 & 1 \\ -2 & 3 \end{bmatrix}.$$</div></li>
+          </ol>
+          <p><span class="lead-in">만약 $b = (1, 0)^T$였다면?</span> $Ab = b$이므로 $\rank \Cm = 1$. 두 번째 성분은 input의 영향을 전혀 받지 않는다. $b$가 eigenvector이면 $Z(b;A) = \Span\{b\}$로 1차원이 되기 때문이다.</p>
+
+          <h3 id="s7-2"><span class="num">7.2</span>예 2: 수레 밀기 (double integrator), controllable</h3>
+          <p>State $x = (\text{위치}, \text{속도})$, 힘 $u$는 속도에만 직접 작용한다:</p>
+          $$A = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}, \qquad b = \begin{bmatrix} 0 \\ 1 \end{bmatrix}, \qquad Ab = \begin{bmatrix} 1 \\ 0 \end{bmatrix}, \qquad \Cm = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}.$$
+          <p>$\rank \Cm = 2$이다. 힘은 속도만 바꾸지만, 속도가 위치를 바꿔 주므로($A$의 $(1,2)$ 성분) 위치와 속도 둘 다 원하는 대로 만들 수 있다. 선형대수로는 $p = f = x^2$이므로 cyclic vector가 존재할 수 있는 경우이다.</p>
+
+          <h3 id="s7-3"><span class="num">7.3</span>예 3: 똑같은 수레 두 대를 힘 하나로, uncontrollable</h3>
+          <p>두 수레의 속도 $x = (v_1, v_2)$에 같은 힘이 똑같이 들어간다 (discrete-time, $x[k+1] = x[k] + b\,u[k]$):</p>
+          $$A = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}, \qquad b = \begin{bmatrix} 1 \\ 1 \end{bmatrix}, \qquad Ab = b, \qquad \rank\Cm = 1.$$
+          <p>물리적으로는 $v_1 - v_2$가 절대 변하지 않는다. 둘을 서로 다른 속도로 만드는 것은 어떤 input으로도 불가능하다. 다음 절에서 보듯이, 이것은 $b$를 어떻게 골라도 해결되지 않는다.</p>
+        </section>
+
+        <section id="s8">
+          <h2><span class="num">8.</span>Input 하나로는 절대 안 되는 경우</h2>
+          <div class="box box--thm">
+            <p class="box-title">명제</p>
+            <p>$A$의 minimal polynomial $p$가 characteristic polynomial $f$와 다르면, <strong>어떤</strong> $b \in \R^n$에 대해서도 $(A, b)$는 controllable이 아니다.</p>
+          </div>
+          <p class="proof-head">증명.</p>
+          <ol class="steps">
+            <li><div>귀류법. 어떤 $b$에 대해 $(A, b)$가 controllable이라 하자.</div></li>
+            <li><div>5절에서 $b$는 $A$의 cyclic vector이다.</div></li>
+            <li><div>3.2절 (⇒)에서 $p = f$. 가정 $p \ne f$에 모순. <span class="qed">∎</span></div></li>
+          </ol>
+          <p><span class="lead-in">예.</span> $A = I_2$이면 $p = x - 1$, $f = (x-1)^2$이므로 $p \ne f$. 7.3절에서 $b = (1,1)^T$만 안 된 것이 아니라, 모든 $b$가 안 된다. 실제로 모든 $b$가 $Ab = b$를 만족하므로 $\rank \Cm \le 1$이다.</p>
+          <p><span class="lead-in">일반화.</span> Eigenvalue $\lambda$에 대해 $\dim\ker(A - \lambda I) \ge 2$이면 (Jordan block이 2개 이상) $p \ne f$이므로 single-input으로는 control할 수 없다. 몇 개의 input이 필요한지는 <a class="xref" href="#s11">[→ 11절]</a>에서 다룬다.</p>
+        </section>
+
+        <section id="s9">
+          <h2><span class="num">9.</span>Uncontrollable일 때: Kalman decomposition</h2>
+          <div class="box box--thm">
+            <p class="box-title">명제</p>
+            <p>$W = Z(b;A)$, $\dim W = r \lt n$이라 하자. $W$의 basis $w_1, \dots, w_r$에 $V$의 나머지 basis $w_{r+1}, \dots, w_n$을 붙여 새 좌표를 잡으면</p>
+            $$\tilde A = \begin{bmatrix} A_{11} & A_{12} \\ 0 & A_{22} \end{bmatrix}, \qquad \tilde b = \begin{bmatrix} b_1 \\ 0 \end{bmatrix}, \qquad A_{11} \in \R^{r\times r},$$
+            <p>이고 $(A_{11}, b_1)$은 controllable이다.</p>
+          </div>
+          <p class="proof-head">증명.</p>
+          <ol class="steps">
+            <li><div><strong>$W$는 $A$-invariant.</strong> $W$의 원소 $g(A)b$에 $A$를 적용하면 $(xg)(A)b$이고, 이것도 $W$의 원소이다.</div></li>
+            <li><div>따라서 $j \le r$이면 $Aw_j \in W$이므로 $w_1, \dots, w_r$만으로 쓰인다. 즉 matrix의 처음 $r$개 column은 아래쪽 $n - r$개 성분이 0. 이것이 왼쪽 아래 0 block이다 (invariant subspace의 basis를 먼저 잡고 전체 basis로 확장하면 block triangular matrix가 나오는 것과 같은 논리).</div></li>
+            <li><div>$b \in W$이므로 $\tilde b$의 아래쪽 성분도 0.</div></li>
+            <li><div>$A_{11}$은 restriction $A|_W$의 matrix이고, $b$는 $W$ 안에서 $Z(b;A|_W) = W$를 만족하므로 cyclic vector이다. 따라서 $(A_{11}, b_1)$은 controllable. <span class="qed">∎</span></div></li>
+          </ol>
+          <p><span class="lead-in">현상적 의미.</span> 새 좌표 $\tilde x = (\tilde x_1, \tilde x_2)$로 쓰면</p>
+          $$\tilde x_2[k+1] = A_{22}\,\tilde x_2[k] \qquad \text{(input 항이 없다)}.$$
+          <p>$\tilde x_2$는 input과 무관하게 스스로 움직인다. 7.3절에서는 $\tilde x_2 \propto v_1 - v_2$였다. 이 uncontrollable 부분의 eigenvalue(즉 $A_{22}$의 eigenvalue)가 불안정하면 어떤 controller로도 system을 안정화할 수 없다. 그래서 control에서는 “uncontrollable mode가 stable인가”(stabilizability)를 따로 묻는다.</p>
+        </section>
+
+        <section id="s10">
+          <h2><span class="num">10.</span>Observability와 duality</h2>
+
+          <h3 id="s10-1"><span class="num">10.1</span>Unobservable subspace = $\ker\Ob$</h3>
+          <div class="box box--thm">
+            <p class="box-title">명제</p>
+            <p>$u = 0$인 discrete-time system에서 $x_0$와 $x_0'$이 처음 $n$개의 output이 같으면 이후 output도 모두 같다. 그리고 $x_0$가 output으로 유일하게 결정된다 $\iff \ker\Ob = \{0\} \iff \rank\Ob = n$.</p>
+          </div>
+          <p class="proof-head">증명.</p>
+          <ol class="steps">
+            <li><div>$u = 0$이면 $x[k] = A^k x_0$이므로 $y[k] = c^T A^k x_0$.</div></li>
+            <li><div><p>처음 $n$개를 쌓으면</p>
+              $$\begin{bmatrix} y[0] \\ y[1] \\ \vdots \\ y[n-1] \end{bmatrix} = \Ob\,x_0.$$</div></li>
+            <li><div>$k \ge n$인 $c^T A^k$는 Cayley–Hamilton (4절 4단계와 같은 논리)으로 $c^T, c^T A, \dots, c^T A^{n-1}$의 선형결합이다. 따라서 $y[k]$ ($k \ge n$)는 처음 $n$개의 output으로 결정되고, 새로운 정보를 주지 않는다.</div></li>
+            <li><div>두 초기 state $x_0, x_0'$가 모든 output이 같다 $\iff \Ob(x_0 - x_0') = 0 \iff x_0 - x_0' \in \ker\Ob$.</div></li>
+            <li><div>따라서 $x_0$가 유일하게 결정된다 $\iff \ker\Ob = \{0\} \iff$ ($\Ob$가 $n\times n$이므로) $\rank\Ob = n$. <span class="qed">∎</span></div></li>
+          </ol>
+          <p>$\ker\Ob$를 <strong>unobservable subspace</strong>라 한다. 이 안의 초기 state는 output에 전혀 흔적을 남기지 않는다.</p>
+
+          <h3 id="s10-2"><span class="num">10.2</span>Duality: $\Ob^T$는 $A^T$의 controllability matrix</h3>
+          <div class="box box--thm">
+            <p class="box-title">정리 (duality)</p>
+            $$\Ob^T = \begin{bmatrix} c & A^T c & \cdots & (A^T)^{n-1}c \end{bmatrix}$$
+            <p>이므로</p>
+            $$(A, c)\ \text{observable} \iff (A^T, c)\ \text{controllable} \iff c\text{가 } A^T\text{의 cyclic vector}.$$
+          </div>
+          <p class="proof-head">증명.</p>
+          <ol class="steps">
+            <li><div>$\Ob$의 $(k+1)$번째 row는 $c^T A^k$이고, 그 transpose는 $(A^k)^T c = (A^T)^k c$. 그래서 $\Ob^T$의 $(k+1)$번째 column이 $(A^T)^k c$이다.</div></li>
+            <li><div>$\rank\Ob = \rank\Ob^T$이므로, $\rank\Ob = n \iff (A^T, c)$의 controllability matrix가 rank $n$ $\iff$ (5절) $c$가 $A^T$의 cyclic vector. <span class="qed">∎</span></div></li>
+          </ol>
+          <p><span class="lead-in">결과.</span> $A$와 $A^T$는 minimal polynomial과 characteristic polynomial이 같다 ($g(A^T) = g(A)^T$이고 $\det(xI - A^T) = \det(xI - A)$). 그래서 8절과 똑같이: <strong>$p \ne f$이면 output 하나로는 어떤 $c$를 골라도 observable이 아니다.</strong></p>
+          <p><span class="lead-in">Observable canonical form.</span> 6절을 $(A^T, c)$에 적용하고 다시 transpose하면, 계수가 마지막 column (또는 첫 column)에 오는 companion 형태가 나온다. Controllable form과 observable form이 서로 transpose 관계인 이유가 이 duality이다.</p>
+
+          <h3 id="s10-3"><span class="num">10.3</span>예</h3>
+          <ul>
+            <li>$A = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}$, $c = (1,1)^T$: $\Ob = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}$, rank 2. $y[k] = x_1 + 2^k x_2$에서 $k = 0, 1$ 두 값으로 $x_1, x_2$를 풀 수 있다.</li>
+            <li>$A = I_2$, $c = (1, -1)^T$: $\Ob = \begin{bmatrix} 1 & -1 \\ 1 & -1 \end{bmatrix}$, rank 1. 7.3절의 두 수레에서 속도 차이 $v_1 - v_2$만 측정하면, 두 수레가 함께 움직이는 성분 $(1,1)^T \in \ker\Ob$은 절대 보이지 않는다.</li>
+          </ul>
+        </section>
+
+        <section id="s11">
+          <h2><span class="num">11.</span>Multi-input과 invariant factor</h2>
+          <p>Input이 $m$개이면 $b$ 대신 $B = [\, b_1 \ \cdots \ b_m \,] \in \R^{n\times m}$이고</p>
+          $$\Cm = \begin{bmatrix} B & AB & \cdots & A^{n-1}B \end{bmatrix}, \qquad \col(\Cm) = Z(b_1;A) + \cdots + Z(b_m;A).$$
+          <p>즉 reachable set은 $b_1, \dots, b_m$을 모두 포함하는 가장 작은 $A$-invariant subspace이다.</p>
+          <div class="box box--thm">
+            <p class="box-title">정리 (필요한 input의 최소 개수)</p>
+            <p>$A$의 eigenvalue $\lambda$의 geometric multiplicity를 $g(\lambda) = \dim\ker(A - \lambda I)$라 하면 ($\Cn$ 위에서 생각한다)</p>
+            $$\begin{aligned} m_{\min} &:= \min\{\, m \mid (A, B)\ \text{controllable인 } B \in \R^{n\times m}\text{가 존재} \,\} \\ &= \max_\lambda g(\lambda) \;=\; r \quad (r = \text{nontrivial invariant factor의 개수}). \end{aligned}$$
+          </div>
+          <p><span class="proof-head">증명.</span> (두 방향)</p>
+          <ol class="steps">
+            <li><div><strong>$m \ge g(\lambda)$가 필요.</strong> 다항식 $h$에 대해 $h(x) = h(\lambda) + (x - \lambda)q(x)$로 쓸 수 있다 ($h(x) - h(\lambda)$는 $x = \lambda$에서 0이므로 $x - \lambda$로 나누어떨어진다).</div></li>
+            <li><div>따라서 $h(A)b_i = h(\lambda)b_i + (A - \lambda I)q(A)b_i \in \Span\{b_i\} + \range(A - \lambda I)$.</div></li>
+            <li><div><p>이것을 모든 $i$에 대해 더하면</p>
+              $$\col(\Cm) \subseteq \Span\{b_1, \dots, b_m\} + \range(A - \lambda I).$$</div></li>
+            <li><div>오른쪽의 차원은 많아야 $m + (n - g(\lambda))$ (rank-nullity). controllable이면 왼쪽이 $n$차원이므로 $n \le m + n - g(\lambda)$, 즉 $m \ge g(\lambda)$. 모든 $\lambda$에 대해 성립하므로 $m \ge \max_\lambda g(\lambda)$.</div></li>
+            <li><div><strong>$r$개면 충분.</strong> Cyclic decomposition theorem (H&amp;K 7.2 Theorem 3)에서 $V = Z(\alpha_1;A) \oplus \cdots \oplus Z(\alpha_r;A)$이고 $p_{\alpha_1} = p_1, \dots, p_{\alpha_r} = p_r$은 invariant factor이다. $B = [\, \alpha_1 \ \cdots \ \alpha_r \,]$로 두면 $\col(\Cm) = V$. 따라서 $r$개의 input으로 controllable.</div></li>
+            <li><div><strong>$r = \max_\lambda g(\lambda)$.</strong> $p_r$이 어떤 근 $\lambda$를 가진다 하면, $p_r \mid p_{r-1} \mid \cdots \mid p_1$이므로 모든 $p_i$가 $(x - \lambda)$를 인수로 가진다. 각 $Z(\alpha_i;A)$ 안에 $\lambda$의 eigenvector가 정확히 하나씩(방향으로) 있으므로 $g(\lambda) = r$. 또 어떤 $\mu$에 대해서도 $g(\mu) \le r$ (각 cyclic 조각에 eigenvector 방향이 최대 하나). 따라서 $\max g = r$.</div></li>
+            <li><div>4단계와 5, 6단계에서 최소 개수는 정확히 $r$. <span class="qed">∎</span></div></li>
+          </ol>
+          <p><span class="lead-in">정리.</span> $r = 1$, 즉 invariant factor가 하나($p_1 = p = f$)인 경우가 바로 cyclic vector가 존재하는 경우이고, single-input controllable이 가능한 경우이다. 8절은 이 정리의 $r \ge 2$인 특수한 경우이다. Multi-input system의 canonical form(Brunovsky form, controllability index)과 Rosenbrock theorem은 이 cyclic decomposition과 invariant factor 이론을 그대로 이어받는다. 6단계의 “각 cyclic 조각에 eigenvector 방향이 하나”는 $A$를 Jordan form으로 쓰면 바로 보인다.</p>
+          <p><span class="lead-in">예.</span> $A = I_2$: $g(1) = 2$이므로 input이 최소 2개 필요하다. $B = I_2$ (두 수레를 각각 따로 미는 힘)이면 controllable.</p>
+        </section>
+
+        <section id="s12">
+          <h2><span class="num">12.</span>대응표와 요약</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th></th><th>Controllability</th><th>Observability</th></tr>
+              </thead>
+              <tbody>
+                <tr><th>system data</th><td>$(A, b)$</td><td>$(A, c)$</td></tr>
+                <tr><th>test matrix</th><td>$\Cm = [\, b \ Ab \ \cdots \ A^{n-1}b \,]$</td><td>$\Ob = [\, c^T;\ c^T A;\ \cdots;\ c^T A^{n-1} \,]$</td></tr>
+                <tr><th>보는 공간</th><td>$\col(\Cm)$ = reachable set</td><td>$\ker\Ob$ = unobservable subspace</td></tr>
+                <tr><th>선형대수로는</th><td>$Z(b;A)$</td><td>$Z(c;A^T)^\perp$</td></tr>
+                <tr><th>full rank ⇔</th><td>$b$가 $A$의 cyclic vector</td><td>$c$가 $A^T$의 cyclic vector</td></tr>
+                <tr><th>필요조건</th><td>$p = f$</td><td>$p = f$</td></tr>
+                <tr><th>canonical form</th><td>companion ($A_f$ 또는 $A_c$)</td><td>companion의 transpose</td></tr>
+                <tr><th>실패하면</th><td>Kalman decomposition: $\tilde x_2$는 input 무관</td><td>$\ker\Ob$ 안의 state는 output에 안 보임</td></tr>
+                <tr class="group"><th colspan="3">선형대수 개념과의 대응</th></tr>
+                <tr><th>cyclic subspace</th><td colspan="2">$b$로 갈 수 있는 곳 / $c$로 볼 수 있는 것</td></tr>
+                <tr><th>$A$-annihilator $p_b$</th><td colspan="2">$\deg p_b$ = dim reachable set</td></tr>
+                <tr><th>invariant subspace</th><td colspan="2">reachable set, unobservable subspace는 둘 다 $A$-invariant</td></tr>
+                <tr><th>invariant factor 개수 $r$</th><td colspan="2">필요한 input (또는 output)의 최소 개수</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>(표의 $Z(c;A^T)^\perp$: $x \in \ker\Ob \iff c^T A^k x = 0\ \forall k \iff ((A^T)^k c)^T x = 0\ \forall k \iff x \perp Z(c;A^T)$.)</p>
+          <p><span class="lead-in">한 문장 요약.</span> Controllability matrix의 column들은 $b$에서 시작하는 cyclic subspace의 basis이고, controllable이란 그 cyclic subspace가 전체 공간이라는 것, 즉 $b$가 cyclic vector라는 것이다. 이것이 가능하려면 $p = f$여야 하며, observability는 같은 이야기를 $A^T$에 대해 한 것이다.</p>
+        </section>
+
+        <section id="sA">
+          <h2><span class="num">A.</span>Continuous-time에서도 reachable set = $Z(b;A)$</h2>
+          <div class="box box--thm">
+            <p class="box-title">명제</p>
+            <p>$\dot x = Ax + bu$, $x(0) = 0$에서 시간 $t \gt 0$에 도달 가능한 state들의 집합을 $\mathcal{R}_t$라 하면 $\mathcal{R}_t = Z(b;A)$.</p>
+          </div>
+          <p class="proof-head">증명.</p>
+          <ol class="steps">
+            <li><div>해는 $x(t) = \displaystyle\int_0^t e^{A(t-\tau)}b\,u(\tau)\,d\tau$.</div></li>
+            <li><div><strong>$\mathcal{R}_t \subseteq Z(b;A)$.</strong> $e^{As}b = \sum_{k\ge 0}\frac{s^k}{k!}A^k b$이고 각 항이 $Z(b;A)$에 있다. $Z(b;A)$는 유한차원 subspace라서 닫혀 있으므로 극한도 그 안에 있다. 적분도 이런 vector들의 극한이므로 $x(t) \in Z(b;A)$.</div></li>
+            <li><div><strong>$Z(b;A) \subseteq \mathcal{R}_t$.</strong> 귀류법. $\mathcal{R}_t$는 subspace(입력에 대해 선형)이므로, 같지 않다면 $q \perp \mathcal{R}_t$인 $q$ 중에 $q \not\perp Z(b;A)$인 것이 있다.</div></li>
+            <li><div>$u(\tau) = b^T e^{A^T(t-\tau)}q$로 두면 $q^T x(t) = \int_0^t \bigl(q^T e^{A(t-\tau)}b\bigr)^2 d\tau$. 이것이 0이어야 하므로 $q^T e^{As}b = 0$ ($0 \le s \le t$).</div></li>
+            <li><div>$s$에 대해 $k$번 미분하고 $s = 0$을 넣으면 $q^T A^k b = 0$ ($k = 0, 1, 2, \dots$). 따라서 $q \perp Z(b;A)$. 3단계와 모순. <span class="qed">∎</span></div></li>
+          </ol>
+          <p>결국 continuous-time에서도 controllable $\iff \rank\Cm = n \iff b$가 cyclic vector이다. 다른 점은 “$n$ step”이 “임의의 짧은 시간 $t \gt 0$”으로 바뀐다는 것뿐이다.</p>
+        </section>
+
+        <section id="sB">
+          <h2><span class="num">B.</span>Minimal polynomial과 characteristic polynomial: 왜 나누어떨어지는가</h2>
+          <p>본문에서는 “$p$는 $f$를 나눈다”, “$p_\alpha$는 $p$를 나눈다”를 여러 번 썼다 (3.2절, 8절, 11절). 이 Appendix는 두 다항식이 무엇이고, 왜 항상 나누어떨어지는지를 처음부터 정리한다. 전체 흐름은 다음 한 줄이다:</p>
+          $$\underbrace{p_\alpha \mid p}_{\text{B.4 Lemma}} \qquad \text{그리고} \qquad \underbrace{p \mid f}_{\text{B.4 Lemma + B.5 Cayley–Hamilton}}.$$
+
+          <h3 id="sB1"><span class="num">B.1</span>다항식에 행렬을 넣는다는 것</h3>
+          <div class="box box--def">
+            <p class="box-title">$g(A)$, annihilating polynomial</p>
+            <p>다항식 $g(x) = a_0 + a_1 x + \cdots + a_m x^m$과 $n\times n$ 행렬 $A$에 대해</p>
+            $$g(A) = a_0 I + a_1 A + \cdots + a_m A^m \qquad (n\times n\ \text{행렬}).$$
+            <p>$g(A) = 0$ (영행렬)이면 $g$가 $A$를 <strong>annihilate</strong>한다고 하고, $g$를 $A$의 <strong>annihilating polynomial</strong>이라 한다.</p>
+          </div>
+          <p><span class="lead-in">주의.</span> 상수항 $a_0$는 $a_0 I$가 된다 (숫자 $a_0$를 행렬에 더할 수는 없으므로).</p>
+          <p><span class="lead-in">성질 (곱셈이 그대로 유지된다).</span> 두 다항식 $g, h$에 대해 $(gh)(A) = g(A)\,h(A)$이고 $(g + h)(A) = g(A) + h(A)$. 이유: $A^i A^j = A^{i+j}$이고, $A$의 거듭제곱끼리는 서로 commute하므로 다항식을 전개하는 규칙이 행렬에서도 똑같이 성립한다. 이 성질 덕분에 아래 B.4의 나눗셈 논리가 행렬에 대해서도 통한다.</p>
+          <p><span class="lead-in">예.</span> $A = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}$, $g(x) = x^2 - 3x + 2$이면</p>
+          $$g(A) = A^2 - 3A + 2I = \begin{bmatrix} 1 & 0 \\ 0 & 4 \end{bmatrix} - \begin{bmatrix} 3 & 0 \\ 0 & 6 \end{bmatrix} + \begin{bmatrix} 2 & 0 \\ 0 & 2 \end{bmatrix} = \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix}.$$
+          <p>따라서 $g$는 $A$의 annihilating polynomial이다.</p>
+
+          <h3 id="sB2"><span class="num">B.2</span>Characteristic polynomial</h3>
+          <div class="box box--def">
+            <p class="box-title">Characteristic polynomial</p>
+            $$f(x) = \det(xI - A).$$
+            <p>$n\times n$ 행렬이면 $f$는 차수 $n$인 monic 다항식이다.</p>
+          </div>
+          <p><span class="lead-in">의미.</span> $f(\lambda) = 0 \iff \det(\lambda I - A) = 0 \iff \lambda I - A$가 invertible이 아님 $\iff Av = \lambda v$인 $v \ne 0$이 존재. 즉 <strong>$f$의 근 = eigenvalue</strong>. 또 근 $\lambda$가 $f$에서 몇 번 반복되는지가 algebraic multiplicity이다.</p>
+          <p><span class="lead-in">similar하면 같다.</span> $B = P^{-1}AP$이면 $\det(xI - B) = \det(P^{-1}(xI - A)P) = \det(xI - A)$. 그래서 $f$는 basis를 바꿔도 변하지 않는, linear operator 자체의 성질이다.</p>
+          <p><span class="lead-in">예.</span> $A = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}$이면 $f(x) = (x-1)(x-2) = x^2 - 3x + 2$. B.1의 예에서 본 $g$가 바로 이 $f$였다. 즉 이 예에서는 $f(A) = 0$이다. 이것이 우연이 아니라는 것이 B.5의 Cayley–Hamilton theorem이다.</p>
+
+          <h3 id="sB3"><span class="num">B.3</span>Minimal polynomial</h3>
+          <div class="box box--def">
+            <p class="box-title">Minimal polynomial (H&amp;K 6.3)</p>
+            <p>$A$를 annihilate하는 0이 아닌 다항식들 중 <strong>차수가 가장 낮은 monic 다항식</strong>을 $A$의 minimal polynomial $p$라 한다.</p>
+          </div>
+          <p class="proof-head">정의가 말이 되는지 (존재와 유일성).</p>
+          <ol class="steps">
+            <li><div><strong>0이 아닌 annihilating polynomial이 존재한다.</strong> $n\times n$ 행렬 전체는 $n^2$차원 vector space이다. 그 안의 $n^2 + 1$개 행렬 $I, A, A^2, \dots, A^{n^2}$은 개수가 차원보다 많으므로 linearly dependent이다.</div></li>
+            <li><div>즉 모두 0은 아닌 $a_0, \dots, a_{n^2}$이 있어서 $a_0 I + a_1 A + \cdots + a_{n^2}A^{n^2} = 0$. 이 계수로 만든 다항식이 0이 아닌 annihilating polynomial이다.</div></li>
+            <li><div><strong>가장 낮은 차수가 있다.</strong> 0이 아닌 annihilating polynomial이 하나라도 있으므로, 그 차수들 중 가장 작은 값이 존재한다. 그 차수의 것을 하나 골라 최고차 계수로 나누면 monic이 된다 (상수배를 해도 여전히 annihilate한다).</div></li>
+            <li><div><strong>유일하다.</strong> $p_1, p_2$가 둘 다 차수 $d$(최소)인 monic annihilating polynomial이라 하자. $h = p_1 - p_2$는 최고차항이 소거되어 $\deg h \lt d$이고, $h(A) = p_1(A) - p_2(A) = 0$.</div></li>
+            <li><div>$h \ne 0$이면 차수 $d$보다 작은 annihilating polynomial이 존재하게 되어 $d$가 최소라는 데 모순. 따라서 $h = 0$, 즉 $p_1 = p_2$. <span class="qed">∎</span></div></li>
+          </ol>
+          <p><span class="lead-in">의미.</span> $f$는 “eigenvalue와 그 algebraic multiplicity”를 기록하고, $p$는 “$A$를 0으로 만들기 위해 <strong>실제로 필요한</strong> 최소한의 인수”를 기록한다. 같은 eigenvalue가 반복되어도 $A$가 그 eigenvalue 방향으로 단순하게(대각으로) 작용하면 $p$에서는 한 번만 나온다 (B.7의 예 2, 4).</p>
+
+          <h3 id="sB4"><span class="num">B.4</span>핵심 Lemma: annihilate하면 $p$로 나누어떨어진다</h3>
+          <div class="box box--thm">
+            <p class="box-title">Lemma</p>
+            <ol class="alpha">
+              <li><span class="lab">(i)</span><span>$g(A) = 0$이면 $p \mid g$.</span></li>
+              <li><span class="lab">(ii)</span><span>(vector 버전) $\alpha \in V$의 $A$-annihilator를 $p_\alpha$라 할 때, $g(A)\alpha = 0$이면 $p_\alpha \mid g$.</span></li>
+            </ol>
+          </div>
+          <p><span class="proof-head">증명.</span> (i)</p>
+          <ol class="steps">
+            <li><div><p><strong>다항식 나눗셈.</strong> $g$를 $p$로 나누면 몫 $q$와 나머지 $r$이 있어서</p>
+              $$g = q\,p + r, \qquad r = 0\ \text{또는}\ \deg r \lt \deg p.$$
+              <p>(정수 나눗셈 $17 = 3\cdot 5 + 2$에서 나머지 $2 \lt 5$인 것과 같다.)</p></div></li>
+            <li><div><p><strong>양변에 $A$를 넣는다.</strong> B.1의 성질 (곱셈 유지)에 의해</p>
+              $$g(A) = q(A)\,p(A) + r(A).$$</div></li>
+            <li><div><p><strong>알고 있는 값을 넣는다.</strong> 가정에서 $g(A) = 0$, 정의에서 $p(A) = 0$이므로</p>
+              $$0 = q(A)\cdot 0 + r(A), \qquad \text{즉 } r(A) = 0.$$</div></li>
+            <li><div><strong>나머지는 0이어야 한다.</strong> 만약 $r \ne 0$이면, $r$은 $A$를 annihilate하고 차수가 $\deg p$보다 작은 0이 아닌 다항식이다. 이는 “$p$가 차수가 가장 낮은 annihilating polynomial”이라는 정의에 모순이다.</div></li>
+            <li><div>따라서 $r = 0$이고 $g = q\,p$. 즉 $p \mid g$. <span class="qed">∎</span></div></li>
+          </ol>
+          <p><span class="lead-in">증명.</span> (ii) 1–5단계와 완전히 같다. $g = q\,p_\alpha + r$로 나누고 양변에 $A$를 넣어 $\alpha$에 적용하면 $0 = q(A)p_\alpha(A)\alpha + r(A)\alpha = r(A)\alpha$. $r \ne 0$이면 $p_\alpha$보다 차수가 낮은 다항식이 $\alpha$를 annihilate하므로 모순. 따라서 $r = 0$. <span class="qed">∎</span></p>
+          <p><span class="lead-in">직관.</span> “$A$를 0으로 만드는 다항식”들은 반드시 $p$라는 공통 인수를 품고 있다. $p$로 나누고 남은 나머지가 0이 아니라면, 그 나머지는 $p$보다 더 짧은 annihilating polynomial이 되어 버리는데 그런 것은 없기 때문이다. (H&amp;K의 말로는: annihilating polynomial들의 집합은 ideal이고, $p$는 그 ideal의 monic generator이다.)</p>
+          <p><span class="lead-in">따름정리: $p_\alpha \mid p$.</span> $p(A) = 0$이면 당연히 $p(A)\alpha = 0$이다. Lemma (ii)를 $g = p$로 쓰면 $p_\alpha \mid p$. 이것이 본문 3.2절, 4절에서 $\dim Z(\alpha;A) = \deg p_\alpha \le \deg p$가 되는 이유이다.</p>
+
+          <h3 id="sB5"><span class="num">B.5</span>Cayley–Hamilton theorem: $f(A) = 0$</h3>
+          <div class="box box--thm">
+            <p class="box-title">정리 (Cayley–Hamilton, H&amp;K 6.3 Theorem 4)</p>
+            <p>$f(x) = \det(xI - A)$이면 $f(A) = 0$.</p>
+          </div>
+          <p><span class="lead-in">흔한 잘못된 증명.</span> “$f(A) = \det(AI - A) = \det(0) = 0$”은 틀렸다. $f(A)$는 <strong>행렬</strong>인데 $\det(\cdots)$는 <strong>숫자</strong>이다. $f(x)$를 먼저 다항식으로 전개한 뒤 $x$ 자리에 $A$를 넣어야 하는데, 이 논증은 행렬식 안에 $A$를 넣어 버렸다.</p>
+          <p><span class="proof-head">증명.</span> (adjugate를 이용한 증명) $f(x) = x^n + c_{n-1}x^{n-1} + \cdots + c_1 x + c_0$로 쓰자.</p>
+          <ol class="steps">
+            <li><div><p><strong>Adjugate 공식.</strong> 임의의 정사각행렬 $M$에 대해 $M\,\adj(M) = \det(M)\,I$이다 (cofactor 전개). $M = xI - A$를 넣으면</p>
+              $$(xI - A)\,\adj(xI - A) = f(x)\,I.$$</div></li>
+            <li><div><p><strong>$\adj(xI - A)$를 $x$에 대해 정리한다.</strong> 각 성분은 $(n-1)\times(n-1)$ 행렬식이므로 $x$에 대한 차수 $\le n-1$인 다항식이다. 따라서 상수 행렬 $B_0, \dots, B_{n-1}$이 있어서</p>
+              $$\adj(xI - A) = B_0 + B_1 x + \cdots + B_{n-1}x^{n-1}.$$</div></li>
+            <li><div><p><strong>전개해서 $x$의 차수별로 비교한다.</strong> 왼쪽은 $\sum_k B_k x^{k+1} - \sum_k AB_k x^k$이고, 오른쪽은 $\sum_k c_k x^k I$ ($c_n = 1$)이다. 계수를 비교하면</p>
+              $$\begin{aligned} x^n &:\quad B_{n-1} = I, \\ x^k\ (1 \le k \le n-1) &:\quad B_{k-1} - AB_k = c_k I, \\ x^0 &:\quad -AB_0 = c_0 I. \end{aligned}$$</div></li>
+            <li><div><p><strong>각 식의 왼쪽에 $A^k$를 곱한다</strong> ($x^k$ 식에는 $A^k$):</p>
+              $$\begin{aligned} & A^n B_{n-1} = A^n, \\ & A^k B_{k-1} - A^{k+1}B_k = c_k A^k \quad (1 \le k \le n-1), \\ & -AB_0 = c_0 I. \end{aligned}$$</div></li>
+            <li><div><strong>모두 더한다.</strong> 오른쪽의 합은 $A^n + c_{n-1}A^{n-1} + \cdots + c_1 A + c_0 I = f(A)$.</div></li>
+            <li><div>왼쪽의 합에서 “+”로 나오는 항은 $A^{j+1}B_j$ ($j = 0, \dots, n-1$)이고, “−”로 나오는 항도 정확히 $A^{j+1}B_j$ ($j = 0, \dots, n-1$)이다. 서로 모두 소거되어 왼쪽의 합은 0이다 (telescoping).</div></li>
+            <li><div>따라서 $f(A) = 0$. <span class="qed">∎</span></div></li>
+          </ol>
+          <p><span class="lead-in">예 ($n = 2$로 확인).</span> $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$이면 $f(x) = x^2 - (a + d)x + (ad - bc)$. 직접 계산하면 $A^2 - (a+d)A + (ad - bc)I = 0$이 된다. 예를 들어 $(1,1)$ 성분은 $(a^2 + bc) - (a + d)a + (ad - bc) = 0$이다.</p>
+
+          <h3 id="sB6"><span class="num">B.6</span>결론: $p \mid f$, 그리고 둘은 근이 같다</h3>
+          <div class="box box--thm">
+            <p class="box-title">정리</p>
+            <ol class="alpha">
+              <li><span class="lab">(i)</span><span>$p \mid f$. 따라서 $\deg p \le n$.</span></li>
+              <li><span class="lab">(ii)</span><span>$p$와 $f$는 근(eigenvalue)의 집합이 같다. 다른 것은 각 근의 <strong>지수(반복 횟수)</strong>뿐이다.</span></li>
+            </ol>
+          </div>
+          <p class="proof-head">증명.</p>
+          <ol class="steps">
+            <li><div><strong>(i)</strong> B.5에서 $f(A) = 0$, 즉 $f$는 annihilating polynomial이다. B.4 Lemma (i)를 $g = f$로 쓰면 $p \mid f$. 그러면 $\deg p \le \deg f = n$.</div></li>
+            <li><div><strong>(ii) $p$의 근은 $f$의 근.</strong> $p(\lambda) = 0$이고 $f = q\,p$이면 $f(\lambda) = q(\lambda)\cdot 0 = 0$.</div></li>
+            <li><div><strong>(ii) $f$의 근은 $p$의 근.</strong> $f(\lambda) = 0$이면 $\lambda$는 eigenvalue이므로 $Av = \lambda v$인 $v \ne 0$이 있다.</div></li>
+            <li><div>이때 $A^k v = \lambda^k v$이므로 (B.1의 정의대로 전개하면) $p(A)v = p(\lambda)v$.</div></li>
+            <li><div>$p(A) = 0$이므로 $0 = p(\lambda)v$. $v \ne 0$이므로 $p(\lambda) = 0$. <span class="qed">∎</span></div></li>
+          </ol>
+          <p>따라서 $A$가 서로 다른 eigenvalue $\lambda_1, \dots, \lambda_k$를 가지면</p>
+          $$f = (x - \lambda_1)^{d_1}\cdots(x - \lambda_k)^{d_k}, \qquad p = (x - \lambda_1)^{r_1}\cdots(x - \lambda_k)^{r_k}, \qquad 1 \le r_i \le d_i.$$
+          <p>$p$를 찾을 때는 이 범위의 후보만 차수가 낮은 순서로 확인하면 된다.</p>
+
+          <h3 id="sB7"><span class="num">B.7</span>예시</h3>
+          <p><span class="lead-in">예 1.</span> $A = \begin{bmatrix} 1 & 0 \\ 0 & 2 \end{bmatrix}$: $f = (x-1)(x-2)$. 후보는 $r_1 = r_2 = 1$ 하나뿐이므로 $p = f$. (본문 7.1절: cyclic vector 존재.)</p>
+          <p><span class="lead-in">예 2.</span> $A = I_2$: $f = (x-1)^2$. 후보는 $x - 1$, $(x-1)^2$. $A - I = 0$이므로 $p = x - 1$. $f = (x - 1)\cdot p$로 나누어떨어지고, $p \ne f$. (본문 8절: single-input으로 control 불가능.)</p>
+          <p><span class="lead-in">예 3.</span> $J = \begin{bmatrix} 2 & 1 \\ 0 & 2 \end{bmatrix}$: $f = (x-2)^2$. 후보 $x - 2$를 확인하면</p>
+          $$J - 2I = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix} \ne 0$$
+          <p>이므로 탈락. 따라서 $p = (x-2)^2 = f$. 예 2와 eigenvalue 구조($f$)는 비슷하지만, $J$는 대각으로 작용하지 않아서 $p$에 지수 2가 남는다. 그래서 $J$는 cyclic vector를 가진다 ($e_2$: $Je_2 = (1,2)^T$로 $e_2$와 독립).</p>
+          <p><span class="lead-in">예 4.</span> $A = \diag(2, 2, 3)$: $f = (x-2)^2(x-3)$. 가장 낮은 후보 $(x-2)(x-3)$을 확인하면</p>
+          $$(A - 2I)(A - 3I) = \diag(0, 0, 1)\,\diag(-1, -1, 0) = 0.$$
+          <p>따라서 $p = (x-2)(x-3)$이고, $f = (x-2)\cdot p$. $\deg p = 2 \lt 3$이므로 이 $A$는 cyclic vector가 없다. 어떤 $b$를 골라도 $\dim Z(b;A) = \deg p_b \le \deg p = 2$이므로, 3차원 중 2차원까지만 도달 가능하다.</p>
+
+          <h3 id="sB8"><span class="num">B.8</span>본문과의 연결: 차수의 사슬</h3>
+          <p>B.4의 따름정리와 B.6을 합치면, 임의의 $b$에 대해</p>
+          $$\dim Z(b;A) \;=\; \deg p_b \;\le\; \deg p \;\le\; \deg f \;=\; n.$$
+          <ul>
+            <li>첫 번째 등호: Theorem 1 (3.1절).</li>
+            <li>첫 번째 $\le$: $p_b \mid p$ (B.4 따름정리).</li>
+            <li>두 번째 $\le$: $p \mid f$ (B.6).</li>
+          </ul>
+          <p>Controllable이려면 왼쪽 끝이 $n$이어야 하고, 그러려면 사슬의 모든 $\le$가 등호여야 한다. 특히 $\deg p = \deg f$, 즉 $p = f$ (둘 다 monic이고 $p \mid f$). 이것이 본문 3.2절과 8절의 “$p \ne f$이면 어떤 $b$로도 controllable이 아니다”를 한 줄로 본 것이다. 사슬의 두 $\le$가 모두 “나누어떨어진다”에서 나오므로, <strong>나눗셈 관계가 곧 도달 가능한 차원의 상한</strong>이다.</p>
+        </section>
+
+        <p class="back"><a href="../notes.html">← All notes</a></p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer" lang="en">
+    <span>Minkyu Cha, POSTECH, Pohang</span>
+    <ul>
+      <li><a href="mailto:mkcha@postech.ac.kr">Email</a></li>
+      <li><a href="https://spac.postech.ac.kr/spac/index.do">SPaC Lab</a></li>
+      <li><a href="https://github.com/realmkcha-coder">GitHub</a></li>
+    </ul>
+  </footer>
+
+</div>
+</body>
+</html>
