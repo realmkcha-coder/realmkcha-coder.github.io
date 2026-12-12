@@ -316,6 +316,25 @@ dl.facts { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap
 dl.facts dt { font-family: var(--sans); font-size: var(--t-sm); color: var(--ink-2); padding-top: 0.15em; }
 dl.facts dd { margin: 0; }
 
+/* ---------------- poem ---------------- */
+
+.poem .page-head h1 { font-family: var(--serif); font-weight: 400; letter-spacing: 0; }
+.poem .poem-meta { font-family: var(--sans); font-size: var(--t-sm); color: var(--ink-2); }
+
+.poem-body {
+  white-space: pre-wrap;          /* keep the poet's line breaks and spacing */
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  line-height: 1.9;
+  max-width: 34rem;
+  margin: 0;
+  padding: 3rem 0 3.5rem clamp(0rem, 14vw, 12rem);
+  border-bottom: 1px solid var(--rule);
+  word-break: keep-all;
+}
+
+.back { font-family: var(--sans); font-size: var(--t-sm); padding: 1.5rem 0 0; margin: 0; }
+
 /* ---------------- footer ---------------- */
 
 .site-footer {
