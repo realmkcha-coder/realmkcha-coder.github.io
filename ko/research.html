@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>연구 — 차민규</title>
+  <meta name="description" content="차민규의 제어공학 연구: 모델 예측 제어를 위한 GPU 병렬 최적화와 데이터 기반 제어.">
+  <link rel="alternate" hreflang="en" href="https://realmkcha-coder.github.io/research.html">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Serif+KR:wght@400;600&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="page--research">
+<div class="wrap">
+
+  <header class="site-header">
+    <a class="site-name" href="./">차민규</a>
+    <nav class="site-nav" aria-label="주 메뉴">
+      <ul>
+        <li><a href="research.html" aria-current="page">연구</a></li>
+        <li><a href="art.html">예술</a></li>
+        <li class="lang"><a href="../research.html" lang="en" hreflang="en">English</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <header class="page-head">
+      <h1>제어 연구</h1>
+      <p>최적화 기반 제어를 연구합니다. 특히 많은 최적화 문제를 한꺼번에 풀 수 있을 만큼 계산을 빠르게 만드는 데 관심이 있습니다.</p>
+    </header>
+
+    <section class="section">
+      <h2>관심 분야</h2>
+      <div>
+        <ul class="plain-list">
+          <li>모델 예측 제어와 수치 최적화 (내점법, KKT 시스템)</li>
+          <li>배치 처리 및 GPU 병렬 솔버 (CUDA)</li>
+          <li>데이터 기반 예측 제어(DeePC)와 하이퍼파라미터 튜닝</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>프로젝트</h2>
+      <div>
+        <article class="project">
+          <h3>B-IPM: GPU 기반 배치 내점법 솔버</h3>
+          <p>소·중규모 MPC 문제 수천 개를 한 번의 배치로 푸는 CUDA 기반 내점법 QP 솔버입니다. IPOPT 계열(로그 장벽과 Mehrotra 예측-보정)을 따르며, 정규방정식을 배치 Cholesky 분해로 풀고 수치적 안정성을 위해 관성 보정을 적용합니다.</p>
+          <p>카트-폴 다중 시나리오 MPC 벤치마크에서 배치 크기 10,000일 때 6코어 CPU의 IPOPT보다 약 3.3배 빠릅니다.</p>
+          <p class="meta">2025–2026, 삼성전자 지원</p>
+        </article>
+
+        <article class="project">
+          <h3>DeePC 정규화 하이퍼파라미터 튜닝</h3>
+          <p>데이터 기반 예측 제어의 성능은 정규화 가중치에 크게 좌우됩니다. 이 연구는 실제 시스템에서의 시행착오 대신 근사 모델에서의 폐루프 성능을 기준으로 가중치를 조정합니다. 첫 결과(CICS 2026)는 고정된 초기 조건 집합에 대해 CMA-ES를 적용했으며, 현재는 가중치를 출력별로 분리하고 최적화 문제를 미분하여 튜닝하는 방향을 연구하고 있습니다.</p>
+          <p class="meta">2026–, 정윤봉·이혜진과 공동 연구</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>논문</h2>
+      <div>
+        <ul class="entries">
+          <li>
+            <span class="year">2026</span>
+            <div>
+              <span class="title" lang="en">B-IPM: A GPU batch interior-point QP solver for large-batch multi-scenario MPC</span>
+              <span class="meta" lang="en"><span class="me">Minkyu Cha</span>, Kyoungyoon Park, Wooseung Kim, Kyungsoo Kim, PooGyeon Park. International Conference on Control, Automation and Systems (ICCAS), 2026.</span>
+              <span class="summary">구조가 같은 MPC 문제를 최대 10,000개까지 GPU에서 한 번에 푸는 원-쌍대 내점법 QP 솔버로, 정규방정식을 배치 Cholesky 분해로 풉니다. 카트-폴 안정화 문제에서 위치 제약이 활성화된 경우에도 모든 인스턴스가 안정화되었고, 스텝당 계산 시간은 배치 크기에 대해 준선형으로 증가하여 10,000개에서 6코어 CPU IPOPT 대비 약 3.3배 빨랐습니다.</span>
+            </div>
+          </li>
+          <li>
+            <span class="year">2026</span>
+            <div>
+              <span class="title">공분산 행렬 적응 진화 전략을 이용한 데이터 기반 예측 제어의 정규화 하이퍼파라미터 최적화</span>
+              <span class="meta">정윤봉, <span class="me">차민규</span>, 이혜진, 박부견. 정보 및 제어 학술대회(CICS), 2026.</span>
+              <span class="summary">부정확한 근사 모델에서 고정된 초기 조건 집합에 대한 폐루프 학습 비용을 최소화하도록, 기울기 기반 Rprop 대신 CMA-ES로 로그 공간에서 DeePC 정규화 가중치를 탐색합니다. 로켓 수직 이착륙 벤치마크에서 DeePC-Hunt 대비 착륙 성공률이 평균 약 20%p 높았습니다.</span>
+            </div>
+          </li>
+          <li>
+            <span class="year">2026</span>
+            <div>
+              <span class="title" lang="en"><a href="https://doi.org/10.1016/j.engappai.2026.115839">Parameter-modulation state space model for quadrotor control in windy environments</a></span>
+              <span class="meta" lang="en">KyungSoo Kim, Minseon Gwak, <span class="me">Minkyu Cha</span>, Doojin Choi, PooGyeon Park. <em>Engineering Applications of Artificial Intelligence</em>, vol. 182, 115839, 2026.</span>
+              <span class="summary">Mamba 상태공간 모델과 파라미터 변조 기법을 결합해 바람 정보에 따라 달라지는 쿼드로터 동역학을 학습하는 프레임워크를 제안하고, 학습된 모델을 모델 예측 제어에 활용합니다.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>경력</h2>
+      <div>
+        <ul class="entries">
+          <li>
+            <span class="year">2026</span>
+            <div>
+              <span class="title">삼성전자 장기현장실습</span>
+              <span class="meta">반도체연구소 공정개발실 OPC 부서. 광근접 보정(OPC)용 GPU 기반 내점법 솔버 개발. 2026년 봄학기.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>학력</h2>
+      <div>
+        <ul class="entries">
+          <li>
+            <span class="year">2027–</span>
+            <div>
+              <span class="title">포항공과대학교 전자전기공학과 석박사 통합과정</span>
+              <span class="meta">지도교수: 박부견, <a href="https://spac.postech.ac.kr/spac/index.do">신호처리 및 제어 연구실</a></span>
+            </div>
+          </li>
+          <li>
+            <span class="year">–2027</span>
+            <div>
+              <span class="title">포항공과대학교 전자전기공학과·수학과 복수전공 학사</span>
+              <span class="meta">2027년 2월 졸업 예정</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>차민규, 포항공과대학교</span>
+    <ul>
+      <li><a href="mailto:mkcha@postech.ac.kr">이메일</a></li>
+      <li><a href="https://spac.postech.ac.kr/spac/index.do">SPaC Lab</a></li>
+      <li><a href="https://github.com/realmkcha-coder">GitHub</a></li>
+    </ul>
+  </footer>
+
+</div>
+</body>
+</html>

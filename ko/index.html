@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>차민규</title>
+  <meta name="description" content="차민규 — 포항공과대학교 제어공학 연구자, 그리고 예술가.">
+  <link rel="alternate" hreflang="en" href="https://realmkcha-coder.github.io/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Serif+KR:wght@400;600&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site-header">
+    <a class="site-name" href="./">차민규</a>
+    <nav class="site-nav" aria-label="주 메뉴">
+      <ul>
+        <li><a href="research.html">연구</a></li>
+        <li><a href="art.html">예술</a></li>
+        <li class="lang"><a href="../" lang="en" hreflang="en">English</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>차민규<span class="ko" lang="en">Minkyu Cha</span></h1>
+        <p class="lede">피드백 제어와 수치 최적화를 연구하고, 예술 작업을 합니다.</p>
+        <p>포항공과대학교 전자전기공학과·수학과 복수전공. 박부견 교수님의 <a href="https://spac.postech.ac.kr/spac/index.do">신호처리 및 제어 연구실(SPaC Lab)</a> 소속이며, 2027년 봄부터 같은 연구실에서 석박사 통합과정을 이어 갑니다.</p>
+      </div>
+
+      <figure class="plotter">
+        <canvas aria-label="감쇠 진동자의 궤적이 평형점으로 수렴하는 그림. 클릭하면 새 궤적을 추가할 수 있습니다."></canvas>
+        <figcaption>감쇠 진동자의 위상 평면. 클릭하면 그 지점에서 궤적이 출발합니다.</figcaption>
+      </figure>
+    </section>
+
+    <div class="practices">
+      <section class="practice practice--research">
+        <h2><a href="research.html">제어 연구</a></h2>
+        <p>최적화 기반 제어를 연구합니다. 모델 예측 제어를 위한 GPU 병렬 내점법 솔버와 데이터 기반 예측 제어가 주요 주제입니다.</p>
+        <ul class="entries">
+          <li>
+            <span class="year">2026</span>
+            <div>
+              <span class="title" lang="en">B-IPM: A GPU batch interior-point QP solver for large-batch multi-scenario MPC</span>
+              <span class="meta">ICCAS 2026</span>
+            </div>
+          </li>
+          <li>
+            <span class="year">2026</span>
+            <div>
+              <span class="title">공분산 행렬 적응 진화 전략을 이용한 데이터 기반 예측 제어의 정규화 하이퍼파라미터 최적화</span>
+              <span class="meta">CICS 2026</span>
+            </div>
+          </li>
+          <li>
+            <span class="year">2026</span>
+            <div>
+              <span class="title" lang="en"><a href="https://doi.org/10.1016/j.engappai.2026.115839">Parameter-modulation state space model for quadrotor control in windy environments</a></span>
+              <span class="meta"><em lang="en">Engineering Applications of Artificial Intelligence</em></span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="practice practice--art">
+        <h2><a href="art.html">예술</a></h2>
+        <ul class="entries">
+          <li>
+            <span class="year">2026</span>
+            <div>
+              <span class="title"><a href="poem-kkeut.html">끝</a></span>
+              <span class="meta">시, 2026년 겨울</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>차민규, 포항공과대학교</span>
+    <ul>
+      <li><a href="mailto:mkcha@postech.ac.kr">이메일</a></li>
+      <li><a href="https://spac.postech.ac.kr/spac/index.do">SPaC Lab</a></li>
+      <li><a href="https://github.com/realmkcha-coder">GitHub</a></li>
+    </ul>
+  </footer>
+
+</div>
+<script src="../assets/js/plotter.js" defer></script>
+</body>
+</html>
