@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minkyu Cha</title>
+  <meta name="description" content="Minkyu Cha — control engineering researcher at POSTECH, and artist.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="site-header">
+    <a class="site-name" href="./">Minkyu Cha</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="research.html">Research</a></li>
+        <li><a href="art.html">Art</a></li>
+        <li><a href="other.html">Other</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Minkyu Cha<span class="ko">차민규</span></h1>
+        <p class="lede">I work on feedback control and numerical optimization, and I make art.</p>
+        <p>Electrical Engineering and Mathematics at POSTECH. From spring 2027, integrated M.S.–Ph.D. student in Electrical Engineering, advised by Prof. PooGyeon Park.</p>
+      </div>
+
+      <figure class="plotter">
+        <canvas aria-label="A damped oscillator's trajectories spiralling into equilibrium. Click to add your own."></canvas>
+        <figcaption>Damped oscillator, phase plane. Click to release a trajectory.</figcaption>
+      </figure>
+    </section>
+
+    <div class="practices">
+      <section class="practice practice--research">
+        <h2><a href="research.html">Control research</a></h2>
+        <p>Optimization-based control: GPU-parallel interior-point solvers for model predictive control, and data-driven predictive control.</p>
+        <ul class="entries">
+          <li>
+            <span class="year">2026</span>
+            <div>
+              <span class="title">B-IPM: A GPU batch interior-point QP solver for large-batch multi-scenario MPC</span>
+              <span class="meta">ICCAS 2026</span>
+            </div>
+          </li>
+          <li>
+            <span class="year">[year]</span>
+            <div>
+              <span class="title">Parameter-modulation state space model for quadrotor control in windy environments</span>
+              <span class="meta"><em>Engineering Applications of Artificial Intelligence</em></span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="practice practice--art">
+        <h2><a href="art.html">Art</a></h2>
+        <!-- 작가로서의 한두 문장 소개로 바꿔 주세요. -->
+        <p>[One or two sentences on your art practice: what you make, and what connects it to your engineering work.]</p>
+        <ul class="entries">
+          <!-- 최근 작품/전시 2~3개. art.html 목록과 같은 순서로. -->
+          <li>
+            <span class="year">[year]</span>
+            <div>
+              <span class="title">[Work title]</span>
+              <span class="meta">[Medium, venue or exhibition]</span>
+            </div>
+          </li>
+          <li>
+            <span class="year">[year]</span>
+            <div>
+              <span class="title">[Work title]</span>
+              <span class="meta">[Medium, venue or exhibition]</span>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>Minkyu Cha, POSTECH, Pohang</span>
+    <ul>
+      <!-- 실제 주소로 바꾸거나, 안 쓰는 항목은 지워 주세요. -->
+      <li><a href="mailto:[your-email]@postech.ac.kr">Email</a></li>
+      <li><a href="https://github.com/realmkcha-coder">GitHub</a></li>
+      <li><a href="https://scholar.google.com/citations?user=[id]">Google Scholar</a></li>
+    </ul>
+  </footer>
+
+</div>
+<script src="assets/js/plotter.js" defer></script>
+</body>
+</html>

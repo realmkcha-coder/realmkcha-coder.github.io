@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research — Minkyu Cha</title>
+  <meta name="description" content="Control engineering research by Minkyu Cha: GPU-parallel optimization for MPC and data-driven control.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Serif+KR:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page--research">
+<div class="wrap">
+
+  <header class="site-header">
+    <a class="site-name" href="./">Minkyu Cha</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="research.html" aria-current="page">Research</a></li>
+        <li><a href="art.html">Art</a></li>
+        <li><a href="other.html">Other</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <header class="page-head">
+      <h1>Control research</h1>
+      <p>I work on optimization-based control, with a focus on making the optimization fast enough to run many problems at once.</p>
+    </header>
+
+    <section class="section">
+      <h2>Interests</h2>
+      <div>
+        <ul class="plain-list">
+          <li>Model predictive control and numerical optimization (interior-point methods, KKT systems)</li>
+          <li>Batched and GPU-parallel solvers (CUDA)</li>
+          <li>Data-driven predictive control (DeePC) and its hyperparameter tuning</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Projects</h2>
+      <div>
+        <article class="project">
+          <h3>B-IPM: batched interior-point solver on the GPU</h3>
+          <p>A CUDA interior-point QP solver that solves thousands of small-to-medium MPC problems in one batch. It follows the IPOPT family (log-barrier with Mehrotra predictor–corrector) and uses normal equations with batched Cholesky factorization, plus inertia correction for robustness.</p>
+          <p>On a cart-pole multi-scenario MPC benchmark, it runs about 3.3 times faster than IPOPT on a 6-core CPU at a batch size of 10,000.</p>
+          <p class="meta">2025–2026, supported by Samsung Electronics</p>
+        </article>
+
+        <article class="project">
+          <h3>Learning DeePC hyperparameters by backpropagation</h3>
+          <p>Splitting the regularization weights of data-enabled predictive control per output and tuning them by differentiating through the optimization, toward robust data-driven control.</p>
+          <p class="meta">In progress</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Publications</h2>
+      <div>
+        <ul class="entries">
+          <li>
+            <span class="year">2026</span>
+            <div>
+              <span class="title">B-IPM: A GPU batch interior-point QP solver for large-batch multi-scenario MPC</span>
+              <span class="meta"><span class="me">M. Cha</span>, K. Park, W. Kim, K. Kim, P. Park. International Conference on Control, Automation and Systems (ICCAS), 2026.</span>
+            </div>
+          </li>
+          <li>
+            <span class="year">[year]</span>
+            <div>
+              <span class="title">Parameter-modulation state space model for quadrotor control in windy environments</span>
+              <!-- 저자 순서와 연도, 권/호/페이지 또는 DOI를 채워 주세요. -->
+              <span class="meta">[Author 1], [Author 2], <span class="me">M. Cha</span>, …, P. Park. <em>Engineering Applications of Artificial Intelligence</em>, [vol.], [year]. <a href="https://doi.org/[doi]">DOI</a></span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Experience</h2>
+      <div>
+        <ul class="entries">
+          <li>
+            <span class="year">2026</span>
+            <div>
+              <span class="title">Research intern, Samsung Electronics</span>
+              <span class="meta">Semiconductor R&amp;D Center, OPC team. Developed a GPU-based interior-point solver for optical proximity correction. Spring semester.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Education</h2>
+      <div>
+        <ul class="entries">
+          <li>
+            <span class="year">2027–</span>
+            <div>
+              <span class="title">Integrated M.S.–Ph.D., Electrical Engineering, POSTECH</span>
+              <span class="meta">Advisor: Prof. PooGyeon Park</span>
+            </div>
+          </li>
+          <li>
+            <span class="year">–2027</span>
+            <div>
+              <span class="title">B.S., Electrical Engineering and Mathematics (double major), POSTECH</span>
+              <span class="meta">Expected February 2027</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Minkyu Cha, POSTECH, Pohang</span>
+    <ul>
+      <li><a href="mailto:[your-email]@postech.ac.kr">Email</a></li>
+      <li><a href="https://github.com/realmkcha-coder">GitHub</a></li>
+      <li><a href="https://scholar.google.com/citations?user=[id]">Google Scholar</a></li>
+    </ul>
+  </footer>
+
+</div>
+</body>
+</html>
