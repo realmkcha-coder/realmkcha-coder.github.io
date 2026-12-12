@@ -222,6 +222,13 @@ a:hover { text-decoration-thickness: 2px; }
   line-height: 1.5;
 }
 .entries .meta em { font-style: italic; }
+.entries .summary {
+  display: block;
+  max-width: var(--measure);
+  margin-top: 0.5rem;
+  font-size: var(--t-sm);
+  line-height: 1.55;
+}
 .entries .me { color: var(--ink); font-weight: 600; }
 
 /* ---------------- inner pages ---------------- */

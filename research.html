@@ -52,9 +52,9 @@
         </article>
 
         <article class="project">
-          <h3>Learning DeePC hyperparameters by backpropagation</h3>
-          <p>Splitting the regularization weights of data-enabled predictive control per output and tuning them by differentiating through the optimization, toward robust data-driven control.</p>
-          <p class="meta">In progress</p>
+          <h3>Tuning DeePC regularization hyperparameters</h3>
+          <p>Data-enabled predictive control depends heavily on its regularization weights. This work tunes them from closed-loop performance on an approximate model rather than by trial and error on the real system. A first result (CICS 2026) uses CMA-ES over a fixed set of initial conditions; ongoing work splits the weights per output and tunes them by differentiating through the optimization.</p>
+          <p class="meta">2026–, with Yoonbong Jeong and HyeJin Lee</p>
         </article>
       </div>
     </section>
@@ -67,7 +67,17 @@
             <span class="year">2026</span>
             <div>
               <span class="title">B-IPM: A GPU batch interior-point QP solver for large-batch multi-scenario MPC</span>
-              <span class="meta"><span class="me">M. Cha</span>, K. Park, W. Kim, K. Kim, P. Park. International Conference on Control, Automation and Systems (ICCAS), 2026.</span>
+              <span class="meta"><span class="me">Minkyu Cha</span>, Kyoungyoon Park, Wooseung Kim, Kyungsoo Kim, PooGyeon Park. International Conference on Control, Automation and Systems (ICCAS), 2026.</span>
+              <span class="summary">A primal-dual interior-point QP solver that solves up to 10,000 structurally identical MPC problems in one GPU batch, using batched Cholesky factorization of the normal equations. On cart-pole regulation, all instances stabilize under active position constraints, and per-step time scales sublinearly with batch size, about 3.3 times faster than a 6-core CPU IPOPT baseline at 10,000 instances.</span>
+            </div>
+          </li>
+          <li>
+            <span class="year">2026</span>
+            <div>
+              <span class="title">Regularization hyperparameter optimization for data-enabled predictive control using covariance matrix adaptation evolution strategy</span>
+              <span class="meta" lang="ko">공분산 행렬 적응 진화 전략을 이용한 데이터 기반 예측 제어의 정규화 하이퍼파라미터 최적화</span>
+              <span class="meta">Yoonbong Jeong, <span class="me">Minkyu Cha</span>, HyeJin Lee, PooGyeon Park. Conference on Information and Control Systems (CICS), 2026. In Korean.</span>
+              <span class="summary">Tunes DeePC regularization weights by minimizing the closed-loop cost on an inexact model over a fixed set of initial conditions, searched in log space with CMA-ES instead of gradient-based Rprop. In a rocket vertical-landing benchmark, landing success rises by about 20 percentage points on average over DeePC-Hunt.</span>
             </div>
           </li>
           <li>
@@ -123,7 +133,7 @@
   <footer class="site-footer">
     <span>Minkyu Cha, POSTECH, Pohang</span>
     <ul>
-      <li><a href="mailto:[your-email]@postech.ac.kr">Email</a></li>
+      <li><a href="mailto:mkcha@postech.ac.kr">Email</a></li>
       <li><a href="https://github.com/realmkcha-coder">GitHub</a></li>
       <li><a href="https://scholar.google.com/citations?user=[id]">Google Scholar</a></li>
     </ul>
