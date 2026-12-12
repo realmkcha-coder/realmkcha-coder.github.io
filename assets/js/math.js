@@ -16,7 +16,9 @@ document.addEventListener("DOMContentLoaded", function () {
       "\\diag": "\\operatorname{diag}",
       "\\adj": "\\operatorname{adj}",
       "\\range": "\\operatorname{range}",
-      "\\dom": "\\operatorname{\\mathbf{dom}}"
+      "\\dom": "\\operatorname{\\mathbf{dom}}",
+      // anti-diagonal dots (KaTeX has no \\iddots)
+      "\\iddots": "\\mathinner{\\kern1mu\\raisebox{0.1em}{.}\\kern2mu\\raisebox{0.45em}{.}\\kern2mu\\raisebox{0.8em}{.}\\kern1mu}"
     },
     throwOnError: false
   });
