@@ -321,16 +321,32 @@ dl.facts dd { margin: 0; }
 .poem .page-head h1 { font-family: var(--serif); font-weight: 400; letter-spacing: 0; }
 .poem .poem-meta { font-family: var(--sans); font-size: var(--t-sm); color: var(--ink-2); }
 
-.poem-body {
-  white-space: pre-wrap;          /* keep the poet's line breaks and spacing */
-  font-family: var(--serif);
-  font-size: 1.125rem;
-  line-height: 1.9;
-  max-width: 34rem;
-  margin: 0;
-  padding: 3rem 0 3.5rem clamp(0rem, 14vw, 12rem);
+/* Each .sheet reproduces one page of the poem's manuscript (600 x 848 pt):
+   21 lines per page, lines placed on the same rows as the original,
+   so the gaps and page-bottom lines keep their positions. */
+.poem-sheets {
+  display: grid;
+  gap: 2rem;
+  justify-items: center;
+  padding: 3rem 0 3.5rem;
   border-bottom: 1px solid var(--rule);
-  word-break: keep-all;
+}
+.sheet {
+  container-type: inline-size;
+  width: min(100%, 30rem);
+  aspect-ratio: 600 / 848;
+  background: #FAFAF8;
+  border: 1px solid var(--rule);
+  font-family: "Noto Sans KR", "Pretendard", var(--sans);
+  color: #262626;
+}
+.sheet .page { padding: 2.4cqw 4.4cqw 0; }
+.sheet .l {
+  display: block;
+  height: 6.4cqw;
+  line-height: 6.4cqw;
+  font-size: 4cqw;
+  white-space: pre;
 }
 
 .back { font-family: var(--sans); font-size: var(--t-sm); padding: 1.5rem 0 0; margin: 0; }
