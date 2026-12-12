@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dual norm — Minkyu Cha</title>
+  <meta name="description" content="Dual norm, Hölder inequality, norm의 conjugate function, Lagrange duality, 그리고 norm approximation의 dual problem 유도.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Noto+Serif+KR:wght@400;600&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script defer src="../assets/vendor/katex/katex.min.js"></script>
+  <script defer src="../assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="../assets/js/math.js"></script>
+</head>
+<body class="page--notes">
+<div class="wrap">
+
+  <header class="site-header" lang="en">
+    <a class="site-name" href="../">Minkyu Cha</a>
+    <nav class="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="../research.html">Research</a></li>
+        <li><a href="../art.html">Art</a></li>
+        <li><a href="../notes.html" aria-current="page">Notes</a></li>
+        <li class="lang"><a href="../ko/notes.html" lang="ko" hreflang="ko">한국어</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <header class="page-head note-head">
+      <h1>Dual norm</h1>
+      <p class="note-meta">Minkyu Cha · 2026년 11월 18일</p>
+      <p class="keywords"><strong>Keywords</strong> norm approximation (column space에서 $b$에 가장 가까운 점), dual norm (unit ball 위에서 inner product의 최댓값), unit ball과 unit sphere (sup은 경계에서 결정), Hölder inequality ($z^T x \le \|z\|_* \|x\|$), $\ell_1$–$\ell_\infty$ duality, conjugate function, indicator function (norm의 conjugate는 0 아니면 $\infty$), positive homogeneity, sup 계산법 (위로 막기 / 아래로 받치기), primal–dual problem (weak / strong duality, duality gap, KKT), Lagrange dual problem ($\|\nu\|_* \le 1$ constraint), least-squares (normal equations, residual $\perp$ column space)</p>
+    </header>
+
+    <div class="note">
+      <nav class="note-toc" aria-label="목차">
+        <p>Contents</p>
+        <ol>
+          <li><a href="#s0">0. 왜 필요한가</a></li>
+          <li><a href="#s1">1. Norm approximation이란</a></li>
+          <li><a href="#s2">2. 정의</a></li>
+          <li><a href="#s3">3. 동치 표현: 경계만 보면 된다</a></li>
+          <li><a href="#s4">4. Hölder inequality</a></li>
+          <li><a href="#s5">5. 예: $\ell_2$ norm은 자기 자신이 dual</a></li>
+          <li><a href="#s6">6. Norm의 conjugate function</a></li>
+          <li><a href="#s7">7. 정리: sup을 계산하는 두 단계</a></li>
+          <li><a href="#s8">8. 큰 그림: Primal–dual problem</a></li>
+          <li><a href="#s9">9. 응용: norm approximation의 dual</a></li>
+          <li><a href="#sA">A. Least-squares의 closed-form 해</a></li>
+        </ol>
+      </nav>
+
+      <article class="note-body">
+
+        <section id="s0">
+          <h2><span class="num">0.</span>왜 필요한가</h2>
+          <p>norm approximation <a class="xref" href="#s1">[→ 1절]</a>의 dual problem을 유도할 때 norm의 conjugate function이 필요하고 <a class="xref" href="#s9">[→ 9절]</a>, 그 결과는 dual norm으로 표현된다:</p>
+          $$f(x) = \|x\| \quad\Longrightarrow\quad f^*(z) = \begin{cases} 0 & \|z\|_* \le 1 \\ \infty & \text{otherwise.} \end{cases}$$
+          <p>이 문서는 이 결과를 이해하는 데 필요한 내용을 순서대로 정리한다.</p>
+        </section>
+
+        <section id="s1">
+          <h2><span class="num">1.</span>Norm approximation이란</h2>
+          $$\text{minimize}\quad \|Ax - b\|, \qquad A \in \R^{m\times n},\ m \ge n.$$
+          <p>식의 개수 $m$이 미지수 개수 $n$보다 많으면(overdetermined) 보통 $Ax = b$를 정확히 만족하는 $x$가 없다. 그래서 residual $r = Ax - b$의 크기를 norm으로 재서 <strong>가장 덜 틀리는</strong> $x$를 찾는다.</p>
+          <p class="lead-in">세 가지 해석</p>
+          <ul>
+            <li><strong>근사:</strong> $Ax$는 $A$의 열들의 linear combination이다. 그 열들로 $b$를 가장 잘 근사하는 조합을 찾는다.</li>
+            <li><p><strong>기하:</strong> column space $\mathcal{R}(A)$ 위에서 $b$에 가장 가까운 점 $Ax^\star$를 찾는다 (거리는 주어진 norm).</p>
+              <p><span class="lead-in">왜 $Ax$가 column space 위의 점인가.</span> $A$를 column vector $a_1, \dots, a_n$으로 나누어 쓰면, $x$의 각 성분 $x_j$는 $j$번째 열에 곱해지는 계수가 된다:</p>
+              $$Ax = \begin{bmatrix} | & | & & | \\ a_1 & a_2 & \cdots & a_n \\ | & | & & | \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{bmatrix} = x_1 \begin{bmatrix} | \\ a_1 \\ | \end{bmatrix} + x_2 \begin{bmatrix} | \\ a_2 \\ | \end{bmatrix} + \cdots + x_n \begin{bmatrix} | \\ a_n \\ | \end{bmatrix}.$$
+              <p>(성분으로 쓰면 $(Ax)_i = \sum_j a_{ij}x_j$이고, 이 합을 $x_j$가 곱해진 항끼리 묶은 것이 위 식이다.) 즉 $Ax$ 하나는 열들의 linear combination 하나이고, $x$를 $\R^n$ 전체에서 움직이며 얻는 $Ax$를 모두 모은 집합이 column space</p>
+              $$\mathcal{R}(A) = \{Ax \mid x \in \R^n\} = \Span\{a_1, \dots, a_n\}$$
+              <p>이다. norm approximation은 이 집합 안에서 $b$에 가장 가까운 점을 고르는 문제이다.</p>
+              <figure>
+                <img src="../assets/img/notes/colspace.png" width="500" alt="평면 R(A) 위의 두 열 a1, a2와 그 선형결합 Ax* = x1 a1 + x2 a2, 그리고 평면 밖의 점 b에서 Ax*까지 수직으로 내린 residual r = Ax* − b">
+                <figcaption>(그림: $n = 2$인 경우. 두 열 $a_1, a_2$의 linear combination이 평면 $\mathcal{R}(A)$를 이루고, 그 평면 위에서 $b$와의 거리 $\|r\|$가 최소인 점이 $Ax^\star$이다. $\ell_2$ norm이면 $r$이 평면에 수직이다.)</figcaption>
+              </figure>
+            </li>
+            <li><strong>추정:</strong> 측정 모델 $y = Ax + v$에서 noise $v$가 작을수록 그럴듯하다고 보면, 관측값 $b$를 가장 잘 설명하는 $x$를 찾는 문제이다.</li>
+          </ul>
+          <p class="lead-in">norm에 따라 달라지는 문제</p>
+          <ul>
+            <li>$\ell_2$ norm approximation ($\min\|Ax - b\|_2$): least-squares. $x^\star = (A^TA)^{-1}A^Tb$ (닫힌 형태, $\mathbf{rank}\,A = n$일 때). 유도 과정은 <a class="xref" href="#sA">[→ Appendix A]</a>.</li>
+            <li><p>$\ell_\infty$ norm approximation ($\min\|Ax - b\|_\infty = \min\max_i |r_i|$): Chebyshev (minimax) approximation. 가장 큰 오차를 최소화하며 LP로 풀린다:</p>
+              $$\text{minimize}\ t \quad \text{s.t.}\quad -t\mathbf{1} \preceq Ax - b \preceq t\mathbf{1}.$$</li>
+            <li><p>$\ell_1$ norm approximation ($\min\|Ax - b\|_1 = \min\sum_i |r_i|$): 오차 절댓값의 합을 최소화. outlier에 덜 민감하며 LP로 풀린다:</p>
+              $$\text{minimize}\ \mathbf{1}^T y \quad \text{s.t.}\quad -y \preceq Ax - b \preceq y.$$</li>
+          </ul>
+        </section>
+
+        <section id="s2">
+          <h2><span class="num">2.</span>정의</h2>
+          <div class="box box--def">
+            <p class="box-title">Dual norm</p>
+            <p>norm $\|\cdot\|$이 주어졌을 때</p>
+            $$\|z\|_* = \sup_{\|u\| \le 1} z^T u.$$
+            <p>sup을 취하는 범위는 <strong>닫힌</strong> unit ball $B = \{u \mid \|u\| \le 1\}$ 전체이다 (경계 포함).</p>
+          </div>
+          <p><span class="lead-in">의미.</span> $z$와의 inner product $z^Tu$를, 원래 norm으로 크기가 1 이하인 $u$들 중에서 최대한 크게 만든 값이다. “$z$가 unit ball 방향으로 얼마나 크게 작용할 수 있는가”로 읽을 수 있다.</p>
+        </section>
+
+        <section id="s3">
+          <h2><span class="num">3.</span>동치 표현: 경계만 보면 된다</h2>
+          <div class="box box--thm">
+            <p class="box-title">명제</p>
+            <p>$S = \{u \mid \|u\| = 1\}$ (unit sphere)라 하면</p>
+            $$\|z\|_* \overset{\text{def}}{=} \sup_{u \in B} z^T u \overset{(1)}{=} \sup_{v \in S} z^T v \overset{(2)}{=} \sup_{x \ne 0} \frac{z^T x}{\|x\|}.$$
+            <p>(def: dual norm의 정의, (1): 3.1절에서 증명, (2): 3.2절에서 증명)</p>
+          </div>
+
+          <h3 id="s3-1"><span class="num">3.1</span>등호 (1): $\sup_B \overset{(1)}{=} \sup_S$</h3>
+          <div class="box box--thm">
+            <p class="box-title">증명할 것</p>
+            $$\sup_{u\in B} z^T u \overset{(1)}{=} \sup_{v \in S} z^T v \iff \underbrace{\sup_{v\in S} z^T v \le \sup_{u \in B} z^T u}_{\text{(a)}} \quad\text{그리고}\quad \underbrace{\sup_{u \in B} z^T u \le \sup_{v\in S} z^T v}_{\text{(b)}}$$
+            <p>두 방향의 부등호를 각각 보이면 등호가 성립한다.</p>
+          </div>
+          <p class="proof-head">증명.</p>
+          <p><span class="lead-in">(a) $\sup_S \le \sup_B$ 방향.</span> $S \subseteq B$. 후보가 줄면 sup은 커질 수 없다.</p>
+          <p><span class="lead-in">(b) $\sup_B \le \sup_S$ 방향.</span> 임의의 $u \in B$에 대해, 값이 그보다 크거나 같은 점이 $S$ 안에 있음을 보이면 된다.</p>
+          <ul>
+            <li><p>$z^Tu \gt 0$인 경우: $u \ne 0$이고 $0 \lt \|u\| \le 1$. $v = u/\|u\|$로 두면 $\|v\| = 1$이므로 $v \in S$이고</p>
+              $$z^T v = \frac{z^T u}{\|u\|} \;\ge\; z^T u \qquad \text{(양수를 1 이하의 양수로 나누면 커지거나 같다).}$$</li>
+            <li>$z^Tu \le 0$인 경우: $S$에서 아무 점 $w$를 잡으면 $-w \in S$이고, $z^Tw$와 $z^T(-w) = -z^Tw$ 중 하나는 0 이상이다. 따라서 $S$에 값이 $0 \ge z^Tu$인 점이 있다.</li>
+          </ul>
+          <p>두 경우 모두 $z^Tu \le \sup_S z^Tv$이므로, $u$에 대해 sup을 취하면 $\sup_B \le \sup_S$.</p>
+          <p>(a), (b)에서 $\sup_B \overset{(1)}{=} \sup_S$. <span class="qed">∎</span></p>
+          <p><span class="lead-in">직관.</span> unit ball 내부의 점은 같은 방향의 경계 점에게 항상 지거나 비기므로, 경계만 보면 충분하다.</p>
+
+          <h3 id="s3-2"><span class="num">3.2</span>등호 (2): $\sup_S \overset{(2)}{=} \sup_{x\ne 0} z^Tx/\|x\|$</h3>
+          <div class="box box--thm">
+            <p class="box-title">증명할 것</p>
+            $$\sup_{v\in S} z^T v \overset{(2)}{=} \sup_{x \ne 0}\frac{z^Tx}{\|x\|} \iff \underbrace{\sup_{x\ne 0}\frac{z^Tx}{\|x\|} \le \sup_{v\in S} z^T v}_{\text{(a)}} \quad\text{그리고}\quad \underbrace{\sup_{v\in S} z^Tv \le \sup_{x\ne 0}\frac{z^Tx}{\|x\|}}_{\text{(b)}}$$
+            <p>두 방향의 부등호를 각각 보이면 등호가 성립한다.</p>
+          </div>
+          <p class="proof-head">증명.</p>
+          <p><span class="lead-in">(a) $\sup_{x\ne 0} \le \sup_S$ 방향.</span> 임의의 $x \ne 0$에 대해 $v = x/\|x\|$로 두면 $\|v\| = 1$이므로 $v \in S$이고</p>
+          $$\frac{z^Tx}{\|x\|} = z^Tv \;\le\; \sup_{v\in S} z^Tv.$$
+          <p>$x$에 대해 sup을 취하면 (a)가 성립한다.</p>
+          <p><span class="lead-in">(b) $\sup_S \le \sup_{x\ne 0}$ 방향.</span> 임의의 $v \in S$에 대해 $x = v$로 두면 $\|x\| = 1 \ne 0$이므로 $x \ne 0$이고</p>
+          $$z^Tv = \frac{z^Tx}{\|x\|} \;\le\; \sup_{x\ne 0}\frac{z^Tx}{\|x\|}.$$
+          <p>$v$에 대해 sup을 취하면 (b)가 성립한다.</p>
+          <p>(a), (b)에서 $\sup_S \overset{(2)}{=} \sup_{x\ne 0} z^Tx/\|x\|$. <span class="qed">∎</span></p>
+          <p><span class="lead-in">직관.</span> map $x \mapsto x/\|x\|$는 0이 아닌 모든 $x$를 unit sphere $S$ 위로 보내고, $S$의 모든 점은 이 map으로 얻어진다. 두 sup은 정확히 같은 값들의 집합 위에서 취하는 것이므로 같다.</p>
+        </section>
+
+        <section id="s4">
+          <h2><span class="num">4.</span>Hölder inequality (일반화된 Cauchy–Schwarz)</h2>
+          <div class="box box--thm">
+            <p class="box-title">증명할 것 (Hölder inequality)</p>
+            <p>모든 $x, z$에 대해</p>
+            $$z^Tx \;\le\; \|z\|_*\,\|x\|.$$
+            <p>$x = 0$인 경우와 $x \ne 0$인 경우로 나누어 보인다.</p>
+          </div>
+          <p class="proof-head">증명.</p>
+          <p><span class="lead-in">(a) $x = 0$인 경우.</span> 좌변은 $z^T0 = 0$, 우변은 $\|z\|_*\cdot 0 = 0$이므로 등호로 성립한다.</p>
+          <p><span class="lead-in">(b) $x \ne 0$인 경우.</span> $u = x/\|x\|$로 두면 $\|u\| = 1 \le 1$이므로 $u$는 dual norm 정의의 sup에 들어가는 <strong>후보 중 하나</strong>이다. 후보 하나의 값은 sup보다 클 수 없으므로</p>
+          $$\frac{z^Tx}{\|x\|} = z^Tu \;\le\; \sup_{\|u\|\le 1} z^Tu = \|z\|_*.$$
+          <p>양변에 $\|x\| \gt 0$을 곱하면 $z^Tx \le \|z\|_*\|x\|$.</p>
+          <p>(a), (b)에서 모든 $x, z$에 대해 $z^Tx \le \|z\|_*\|x\|$. <span class="qed">∎</span></p>
+          <p><span class="lead-in">참고.</span> 여기서는 3절의 등호 (1), (2) 전체가 필요한 것이 아니라 “후보 하나의 값 $\le$ sup”이라는 한 방향만 쓴다.</p>
+        </section>
+
+        <section id="s5">
+          <h2><span class="num">5.</span>예: $\ell_2$ norm은 자기 자신이 dual</h2>
+          <p>$\|\cdot\| = \|\cdot\|_2$이면 $z^Tx/\|x\|_2$는 $z$를 $x$ 방향 단위벡터로 projection한 길이이다. 이는 $x$가 $z$와 같은 방향일 때 최대이고 (Cauchy–Schwarz), 그때 값은</p>
+          $$\frac{z^Tz}{\|z\|_2} = \|z\|_2.$$
+          <p>따라서 $\|z\|_{2*} = \|z\|_2$.</p>
+          <figure>
+            <img src="../assets/img/notes/unitball.png" width="440" alt="unit ball 안의 unit vector u 방향으로 z를 수직으로 내린 그림자 z^T u, 그리고 z와 같은 방향의 u*">
+            <figcaption>(그림: unit ball 안의 unit vector $u$를 정하면, $z^Tu$는 $z$를 $u$ 방향 직선에 수직으로 내린 그림자(빨간 선분)의 길이, 즉 projection 길이이다. $u$를 돌려 $z$와 같은 방향 $u^\star = z/\|z\|_2$에 맞추면 그림자가 $z$ 자신이 되어 길이가 최대 $\|z\|_2$가 된다. 따라서 $\sup_{\|u\|_2\le 1} z^Tu = \|z\|_2$.)</figcaption>
+          </figure>
+          <p><span class="lead-in">보충 (같은 방법으로 확인 가능).</span> $\ell_1$과 $\ell_\infty$는 서로의 dual이다: $\|z\|_{1*} = \|z\|_\infty$, $\|z\|_{\infty*} = \|z\|_1$. 예를 들어 $\ell_\infty$ unit ball 위에서 $z^Tu$의 최대는 $u_i = \operatorname{sign}(z_i)$에서 $\sum_i |z_i|$로 달성된다. 이 쌍에 대한 Hölder inequality는 $|c^Tx| \le \|c\|_1\|x\|_\infty$이다.</p>
+        </section>
+
+        <section id="s6">
+          <h2><span class="num">6.</span>Norm의 conjugate function</h2>
+          <div class="box box--def">
+            <p class="box-title">Conjugate function</p>
+            <p>함수 $f$의 <strong>conjugate function</strong>을 다음과 같이 정의한다:</p>
+            $$f^*(y) \;:=\; \sup_{x \in \dom f}\bigl(y^Tx - f(x)\bigr).$$
+            <p>$x$를 고정하면 $y^Tx - f(x)$는 $y$에 대한 affine function이므로, $f^*$는 affine function들의 pointwise supremum이고 <strong>$f$가 convex가 아니어도 항상 convex</strong>이다.</p>
+          </div>
+          <p>이 절에서는 $f$가 norm인 경우를 계산한다. $f(x) := \|x\|$로 두면 $\dom f = \R^n$이고, 정의에 대입하면</p>
+          $$f^*(z) = \sup_{x\in\R^n}\bigl(z^Tx - \|x\|\bigr).$$
+          <p>sup은 $x$에 대해 취하고, 결과는 $z$의 함수이다. $\|z\|_*$와 1의 대소에 따라 두 경우로 나뉜다.</p>
+
+          <h3 id="s6-1"><span class="num">6.1</span>경우 (i): $\|z\|_* \le 1 \Rightarrow f^*(z) = 0$</h3>
+          <p><span class="lead-in">위로 막기.</span> Hölder inequality에 의해 모든 $x$에 대해</p>
+          $$z^Tx - \|x\| \;\le\; \|z\|_*\|x\| - \|x\| = \bigl(\|z\|_* - 1\bigr)\|x\| \;\le\; 0.$$
+          <p>따라서 $f^*(z) \le 0$.</p>
+          <p><span class="lead-in">아래로 받치기.</span> $x = 0$에서 값이 정확히 0이므로 $f^*(z) \ge 0$.</p>
+          <p>따라서 $f^*(z) = 0$.</p>
+
+          <h3 id="s6-2"><span class="num">6.2</span>경우 (ii): $\|z\|_* \gt 1 \Rightarrow f^*(z) = \infty$</h3>
+          <p><span class="lead-in">1단계: 좋은 방향 $u$를 하나 고른다.</span> $\|z\|_* = \sup_{\|u\|\le 1} z^Tu \gt 1$이므로 1은 upper bound가 아니다. 따라서</p>
+          $$\|u\| \le 1, \qquad z^Tu \gt 1$$
+          <p>인 $u$가 <strong>존재</strong>한다 (sup의 정의). 이 $u$를 고정한다.</p>
+          <p><span class="lead-in">2단계: 그 방향으로 크기만 키운다.</span> $x = tu$ ($t \gt 0$)를 생각한다. norm의 domain은 $\R^n$ 전체이므로 $tu$는 sup의 정당한 후보이고, 따라서</p>
+          $$f^*(z) \;\ge\; z^T(tu) - \|tu\| = t\bigl(z^Tu - \|u\|\bigr) \;\ge\; t\bigl(z^Tu - 1\bigr).$$
+          <p>(norm의 positive homogeneity $\|tu\| = t\|u\|$와 $\|u\| \le 1$을 사용.)</p>
+          <p><span class="lead-in">3단계: lower bound가 무한대로.</span> $z^Tu - 1$은 $t$와 무관한 양수이다. 임의의 $M$에 대해 $t \gt M/(z^Tu - 1)$로 잡으면 우변이 $M$보다 크므로 $f^*(z) \ge M$. $M$이 임의이므로 $f^*(z) = \infty$.</p>
+          <div class="box box--warn">
+            <p class="box-title">자주 헷갈리는 점</p>
+            <ul>
+              <li><strong>“임의의” $x$가 아니라 “잘 고른” $x$.</strong> $x = tu$는 아무 $x$나 잡은 것이 아니라, $z^Tu \gt 1$인 방향 $u$를 먼저 고르고 그 방향으로 크기만 키운 것이다.</li>
+              <li><strong>논리 구조.</strong> sup은 모든 후보 값의 최소 upper bound이므로 특정 후보의 값보다 작을 수 없다. 후보 값을 원하는 만큼 크게 만들 수 있으면 sup은 $\infty$이다.</li>
+            </ul>
+          </div>
+
+          <h3 id="s6-3"><span class="num">6.3</span>결론</h3>
+          $$f^*(z) = \begin{cases} 0 & \|z\|_* \le 1 \\ \infty & \text{otherwise} \end{cases}$$
+          <p>즉 dual norm unit ball의 indicator function이다. 이 결과가 norm approximation의 dual problem에서 어떻게 쓰이는지는 9절에서 다룬다 <a class="xref" href="#s9">[→ 9절]</a>.</p>
+        </section>
+
+        <section id="s7">
+          <h2><span class="num">7.</span>정리: sup을 계산하는 두 단계</h2>
+          <div class="box box--thm">
+            <p class="box-title">sup을 구하는 표준 방법</p>
+            <ol>
+              <li><strong>위로 막기:</strong> 모든 후보에 대해 성립하는 upper bound $M$을 보인다 $\Rightarrow \sup \le M$.</li>
+              <li><strong>아래로 받치기:</strong> 특정 후보(또는 후보들의 열)에서 값이 $M$에 도달하거나 한없이 커짐을 보인다 $\Rightarrow \sup \ge M$ (또는 $\sup = \infty$).</li>
+            </ol>
+          </div>
+          <ul>
+            <li>3.1절: (a)가 “아래로 받치기”($\sup_B \ge \sup_S$), (b)가 “위로 막기”($\sup_B \le \sup_S$).</li>
+            <li>4절 Hölder: “후보 하나의 값 $\le$ sup” 한 방향만 사용.</li>
+            <li>6.1절: upper bound 0 (Hölder) + $x = 0$에서 달성.</li>
+            <li>6.2절: “아래로 받치기”만으로 $\infty$.</li>
+          </ul>
+          <p><span class="lead-in">두 가지 conjugate 계산 방식 비교.</span> negative entropy $\sum x_i \log x_i$처럼 sup 안의 함수가 매끄럽고 concave이면 미분해서 0으로 놓고 대입한다. norm처럼 positive homogeneous한 함수는 sup이 0 또는 $\infty$ 둘 중 하나가 되므로, 미분 대신 “어느 방향으로 무한히 키울 수 있는가”를 따진다.</p>
+        </section>
+
+        <section id="s8">
+          <h2><span class="num">8.</span>큰 그림: Primal–dual problem</h2>
+          <p>norm approximation의 dual problem을 구하기(9절) 전에, 그 바탕이 되는 <strong>Lagrange duality</strong>의 일반적인 틀을 정리한다. 9절은 이 틀을 하나의 예에 적용한 것이다.</p>
+
+          <h3 id="s8-1"><span class="num">8.1</span>Primal problem과 Lagrangian</h3>
+          <div class="box box--def">
+            <p class="box-title">Primal problem (standard form, convex일 필요 없음)</p>
+            $$\begin{array}{ll} \text{minimize} & f_0(x) \\ \text{subject to} & f_i(x) \le 0, \quad i = 1, \dots, m \\ & h_i(x) = 0, \quad i = 1, \dots, p \end{array} \qquad \text{domain } \mathcal{D},\ \text{optimal value } p^\star.$$
+            <p><strong>Lagrangian:</strong> constraint를 multiplier로 가중해서 objective에 더한다.</p>
+            $$L(x, \lambda, \nu) = f_0(x) + \sum_{i=1}^m \lambda_i f_i(x) + \sum_{i=1}^p \nu_i h_i(x).$$
+            <p>$\lambda_i$는 inequality constraint의 multiplier ($\lambda_i \ge 0$을 요구), $\nu_i$는 equality constraint의 multiplier (부호 제한 없음)이다.</p>
+          </div>
+          <p><span class="lead-in">직관: constraint를 penalty로 바꾸기.</span> constraint를 “반드시 지켜야 하는 조건”에서 “위반하면 대가를 치르는 항”으로 바꾼다. $\lambda_i \ge 0$이면 $f_i(x) \gt 0$ (위반)일 때 objective가 커지고, $f_i(x) \le 0$ (만족)일 때는 오히려 작아지거나 그대로이다. 이 “부드러운” 버전은 원래 문제보다 항상 유리하므로 lower bound를 준다.</p>
+
+          <h3 id="s8-2"><span class="num">8.2</span>Dual function과 dual problem</h3>
+          $$g(\lambda, \nu) = \inf_{x\in\mathcal{D}} L(x, \lambda, \nu), \qquad \begin{array}{ll} \text{maximize} & g(\lambda, \nu) \\ \text{subject to} & \lambda \succeq 0 \end{array} \quad (\text{optimal value } d^\star).$$
+          <ul>
+            <li><strong>$g$는 항상 concave:</strong> $x$를 고정하면 $L$은 $(\lambda, \nu)$에 대해 affine이고, $g$는 affine function들의 pointwise infimum이다. primal이 convex가 아니어도 성립한다.</li>
+            <li><strong>따라서 dual problem은 항상 convex optimization problem</strong>이다 (concave function의 maximization).</li>
+            <li><p><strong>lower bound property:</strong> $\lambda \succeq 0$이고 $\tilde x$가 feasible이면</p>
+              $$g(\lambda, \nu) \le L(\tilde x, \lambda, \nu) = f_0(\tilde x) + \sum_i \underbrace{\lambda_i}_{\ge 0}\underbrace{f_i(\tilde x)}_{\le 0} + \sum_i \nu_i\underbrace{h_i(\tilde x)}_{=0} \;\le\; f_0(\tilde x).$$
+              <p>9절에는 inequality constraint가 없어서 가운데 항이 없었을 뿐, 같은 논리이다. $\lambda \succeq 0$이 필요한 이유가 바로 이 부호 때문이다.</p></li>
+          </ul>
+
+          <h3 id="s8-3"><span class="num">8.3</span>그림 1: 값들이 놓이는 위치 (weak / strong duality)</h3>
+          <p>primal feasible point의 objective 값과 dual feasible point의 dual function 값을 한 수직선 위에 놓으면 다음과 같다.</p>
+          <figure>
+            <img src="../assets/img/notes/duality-line.png" width="560" alt="수직선 위에 위쪽에는 primal feasible 값 f0(x̃)들이 아래로 내려오며 p*에 다가가고, 아래쪽에는 dual feasible 값 g(λ,ν)들이 위로 올라가며 d*에 다가가며, 그 사이 간격이 duality gap p* − d* ≥ 0인 그림">
+          </figure>
+          <ul>
+            <li>primal은 위에서 아래로 내려오며 $p^\star$를 찾고, dual은 아래에서 위로 올라가며 $d^\star$를 찾는다.</li>
+            <li><strong>weak duality</strong> $d^\star \le p^\star$: 두 값 집합은 절대 겹치지 않는다 (모든 파란 점 $\le$ 모든 빨간 점). 항상 성립.</li>
+            <li><strong>strong duality</strong> $d^\star = p^\star$: 가운데 gap이 0이 되어 두 쪽이 한 점에서 만난다. convex problem + Slater’s condition이면 성립.</li>
+            <li><strong>활용 (certificate):</strong> primal feasible $\tilde x$와 dual feasible $(\lambda, \nu)$를 하나씩 찾으면 $p^\star \in [g(\lambda, \nu),\, f_0(\tilde x)]$이다. 두 값의 차이 $f_0(\tilde x) - g(\lambda, \nu)$가 작으면 $\tilde x$가 거의 optimal임을 <strong>증명</strong>할 수 있다.</li>
+          </ul>
+
+          <h3 id="s8-4"><span class="num">8.4</span>그림 2: 기하학적 해석</h3>
+          <p>constraint가 하나($f_1(x) \le 0$)인 경우, 각 $x$가 만드는 (constraint 값, objective 값) 쌍들의 집합</p>
+          $$\mathcal{G} = \{(u, t) = (f_1(x), f_0(x)) \mid x \in \mathcal{D}\}$$
+          <p>을 평면에 그린다.</p>
+          <ul>
+            <li>feasible한 $x$는 $u \le 0$인 왼쪽 영역에 해당하고, $p^\star$는 $\mathcal{G}$ 중 $u \le 0$ 부분의 가장 낮은 $t$이다.</li>
+            <li>$g(\lambda) = \inf_{(u,t)\in\mathcal{G}}(t + \lambda u)$: 기울기 $-\lambda$인 직선 $t + \lambda u = c$를 아래에서 위로 올려 $\mathcal{G}$에 처음 닿는 순간의 $c$, 즉 <strong>$\mathcal{G}$를 아래에서 받치는 직선의 $t$절편</strong>이다.</li>
+            <li>dual problem은 기울기 $\lambda \ge 0$을 바꿔 가며 이 $t$절편을 가장 높게 만드는 것이다.</li>
+          </ul>
+          <figure>
+            <img src="../assets/img/notes/geometric.png" width="440" alt="(u, t) 평면 위의 집합 G와 feasible 영역 u ≤ 0, G를 아래에서 받치는 기울기 −λ인 직선의 t절편 g(λ), 그리고 (0, p*)에서 G에 접하는 기울기 −λ*인 직선">
+            <figcaption>(그림: 파란 영역이 $\mathcal{G}$, 초록 영역이 feasible한 $u \le 0$ 쪽이다. $p^\star$는 $\mathcal{G}$ 중 초록 영역에서 가장 낮은 점의 높이이다. 점선은 기울기 $-\lambda$로 $\mathcal{G}$를 아래에서 받치는 직선이고, 그 $t$절편 $g(\lambda)$는 $p^\star$보다 낮다 (weak duality). 실선은 가장 좋은 $\lambda^\star$에 대한 받침 직선으로, $(0, p^\star)$에서 $\mathcal{G}$에 접해 $t$절편이 $p^\star$와 같아진다 (strong duality). $\mathcal{G}$가 convex하고 $u \lt 0$인 점이 있으면 (Slater) 이런 직선이 항상 존재한다.)</figcaption>
+          </figure>
+
+          <h3 id="s8-5"><span class="num">8.5</span>Strong duality가 성립할 때: complementary slackness와 KKT</h3>
+          <p>strong duality가 성립하고 $x^\star$, $(\lambda^\star, \nu^\star)$가 각각 primal, dual optimal이면</p>
+          $$f_0(x^\star) = g(\lambda^\star, \nu^\star) \le L(x^\star, \lambda^\star, \nu^\star) = f_0(x^\star) + \sum_i \lambda_i^\star f_i(x^\star) \le f_0(x^\star)$$
+          <p>에서 모든 부등호가 등호가 되어야 한다. 이로부터</p>
+          <ul>
+            <li>$x^\star$는 $L(\cdot, \lambda^\star, \nu^\star)$를 최소화한다 $\Rightarrow$ (미분가능하면) <strong>stationarity</strong> $\nabla_x L(x^\star, \lambda^\star, \nu^\star) = 0$,</li>
+            <li><strong>complementary slackness</strong> $\lambda_i^\star f_i(x^\star) = 0$: multiplier가 양수인 constraint는 active, inactive constraint의 multiplier는 0.</li>
+          </ul>
+          <p>여기에 primal feasibility, dual feasibility ($\lambda^\star \succeq 0$)를 더한 네 조건이 <strong>KKT conditions</strong>이다. convex problem에서는 KKT를 만족하는 점이 곧 primal/dual optimal이다.</p>
+
+          <h3 id="s8-6"><span class="num">8.6</span>대응표: primal vs dual</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th></th><th>Primal</th><th>Dual</th></tr>
+              </thead>
+              <tbody>
+                <tr><th>변수</th><td>$x$ (원래 변수)</td><td>$\lambda \succeq 0$, $\nu$ (multiplier)</td></tr>
+                <tr><th>방향</th><td>minimize</td><td>maximize</td></tr>
+                <tr><th>objective</th><td>$f_0(x)$</td><td>$g(\lambda, \nu) = \inf_x L$ (항상 concave)</td></tr>
+                <tr><th>constraint</th><td>$f_i(x) \le 0$, $h_i(x) = 0$</td><td>$\lambda \succeq 0$, $(\lambda, \nu) \in \dom g$</td></tr>
+                <tr><th>feasible 점의 값</th><td>$p^\star$의 upper bound</td><td>$p^\star$의 lower bound</td></tr>
+                <tr><th>optimal value</th><td>$p^\star$</td><td>$d^\star \le p^\star$ (strong: $=$)</td></tr>
+                <tr><th>convexity</th><td>문제에 따라 다름</td><td>항상 convex problem</td></tr>
+                <tr class="group"><th colspan="3">예: norm approximation (9절)</th></tr>
+                <tr><th>변수</th><td>$x \in \R^n$, $y \in \R^m$</td><td>$\nu \in \R^m$</td></tr>
+                <tr><th>objective</th><td>$\|y\|$</td><td>$-b^T\nu$</td></tr>
+                <tr><th>constraint</th><td>$Ax - b - y = 0$</td><td>$A^T\nu = 0$, $\|\nu\|_* \le 1$</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><span class="lead-in">한 문장 요약.</span> primal은 “가능한 해 중 가장 좋은 것”을 위에서 찾고, dual은 “constraint를 가중합해서 얻는 lower bound 중 가장 좋은 것”을 아래에서 찾으며, 두 값 사이의 간격이 duality gap이다.</p>
+        </section>
+
+        <section id="s9">
+          <h2><span class="num">9.</span>응용: norm approximation의 dual problem 유도</h2>
+          <p>이제 8절의 일반 틀을 1절의 norm approximation에 적용한다. 원래 형태 $\min_x\|Ax - b\|$는 constraint가 없으므로 dual function이 상수 $p^\star$가 되어 쓸모가 없다. 그래서 새 변수 $y$와 equality constraint를 도입한다:</p>
+          $$\text{minimize}\quad \|y\| \qquad \text{subject to}\quad Ax - b - y = 0.$$
+          <p class="lead-in">Lagrangian.</p>
+          $$L(x, y, \nu) = \|y\| + \nu^T(Ax - b - y) = \underbrace{(A^T\nu)^Tx}_{x\ \text{부분}} + \underbrace{\bigl(\|y\| - \nu^Ty\bigr)}_{y\ \text{부분}} - b^T\nu.$$
+          <div class="box box--def">
+            <p class="box-title">Dual function과 dual problem의 정의</p>
+            <p>Lagrangian을 원래 변수 $(x, y)$에 대해 최소화한 값을 <strong>dual function</strong>이라 한다:</p>
+            $$g(\nu) = \inf_{x, y} L(x, y, \nu).$$
+            <p>$x, y$는 inf로 사라지고 multiplier $\nu$만의 함수가 남는다.</p>
+            <ul>
+              <li><strong>inf의 범위:</strong> inf는 feasible set이 아니라 <strong>domain 전체</strong> ($x \in \R^n$, $y \in \R^m$)에서 취한다. constraint를 위반하는 점도 후보이며, 위반량에 $\nu^T(Ax - b - y)$가 붙는다.</li>
+              <li><strong>dual problem:</strong> 가장 좋은 lower bound를 찾는 문제, 즉 $\text{maximize}_\nu\ g(\nu)$. 최적값을 $d^\star = \sup_\nu g(\nu)$라 한다.</li>
+              <li><strong>implicit constraint:</strong> $g(\nu) = -\infty$인 $\nu$는 쓸모없는 lower bound이므로 최대화에서 뽑히지 않는다. 따라서 dual problem은 $g$가 유한한 영역 (domain of $g$)으로 제한해서 쓰며, 그 조건이 dual problem의 constraint가 된다. 즉 <strong>dual function 자체는 constraint가 아니라 objective function이고, constraint는 $g$를 계산하는 과정에서 생겨난다.</strong></li>
+            </ul>
+          </div>
+          <div class="box box--thm">
+            <p class="box-title">Lower bound property, weak duality, strong duality (수식 중심)</p>
+            <p>원 문제의 optimal value를 $p^\star = \inf\{\|y\| \mid Ax - b - y = 0\}$, dual problem의 optimal value를 $d^\star = \sup_\nu g(\nu)$라 하자.</p>
+            <p><span class="lead-in">(1) inf는 후보 하나의 값 이하.</span> 임의의 $\nu$와 임의의 feasible point $(\tilde x, \tilde y)$ (즉 $A\tilde x - b - \tilde y = 0$)를 고정하면, $(\tilde x, \tilde y)$는 domain 전체에 대한 inf의 후보 중 하나이므로</p>
+            $$g(\nu) = \inf_{x,y} L(x, y, \nu) \;\le\; L(\tilde x, \tilde y, \nu) = \|\tilde y\| + \nu^T\underbrace{(A\tilde x - b - \tilde y)}_{=0} = \|\tilde y\|.$$
+            <p><span class="lead-in">(2) Lower bound property.</span> 왼쪽은 $(\tilde x, \tilde y)$와 무관하므로 오른쪽을 feasible point에 대해 최소화해도 부등식이 유지된다:</p>
+            $$g(\nu) \;\le\; \inf_{\text{feasible }(\tilde x, \tilde y)}\|\tilde y\| = p^\star \qquad \text{for all } \nu.$$
+            <p><span class="lead-in">(3) Weak duality.</span> 오른쪽은 $\nu$와 무관하므로 왼쪽을 $\nu$에 대해 최대화해도 부등식이 유지된다:</p>
+            $$d^\star = \sup_\nu g(\nu) \;\le\; p^\star.$$
+            <p>이 부등식은 문제가 convex이든 아니든 <strong>항상</strong> 성립한다. 차이 $p^\star - d^\star \ge 0$을 <strong>optimal duality gap</strong>이라 한다.</p>
+            <p><span class="lead-in">(4) Strong duality.</span> 등호가 성립하는 경우:</p>
+            $$d^\star = p^\star \qquad \text{(duality gap} = 0\text{)}.$$
+            <p>일반적으로는 성립하지 않지만, convex problem에서 constraint qualification(예: Slater’s condition)이 성립하면 보장된다. norm approximation은 objective $\|y\|$가 convex이고 constraint가 모두 affine equality이며 항상 feasible하므로 (refined) Slater’s condition에 의해 strong duality가 성립한다:</p>
+            $$\min_x\|Ax - b\| = p^\star = d^\star = \max\{b^T\nu \mid A^T\nu = 0,\ \|\nu\|_* \le 1\}.$$
+            <p>(오른쪽 dual problem은 바로 아래에서 유도한다.)</p>
+            <p><span class="lead-in">한 줄로 정리.</span> (일반적인 primal–dual 틀과 그림은 <a class="xref" href="#s8">[→ 8절]</a>.) 모든 $\nu$와 모든 feasible $(\tilde x, \tilde y)$에 대해</p>
+            $$g(\nu) \;\le\; d^\star \;\le\; p^\star \;\le\; \|\tilde y\| = \|A\tilde x - b\|,$$
+            <p>이고 strong duality이면 가운데 부등식이 등호가 된다. 따라서 dual feasible한 $\nu$ 하나를 찾으면 $g(\nu)$가 $p^\star$의 lower bound가 되고, primal feasible한 $x$ 하나를 찾으면 $\|Ax - b\|$가 upper bound가 된다.</p>
+          </div>
+          <p><span class="lead-in">Recall.</span> Lagrangian과 dual function은</p>
+          $$\begin{aligned} L(x, y, \nu) &= \|y\| + \nu^T(Ax - b - y) = \underbrace{(A^T\nu)^Tx}_{x\ \text{부분}} + \underbrace{\bigl(\|y\| - \nu^Ty\bigr)}_{y\ \text{부분}} - b^T\nu, \\ g(\nu) &= \inf_{x,y} L(x, y, \nu) = \inf_x (A^T\nu)^Tx \;+\; \inf_y\bigl(\|y\| - \nu^Ty\bigr) \;-\; b^T\nu. \end{aligned}$$
+          <p>$x$ 부분과 $y$ 부분이 서로 다른 변수만 포함하므로 inf를 따로 취할 수 있다. 이제 두 inf를 차례로 계산한다.</p>
+          <p><span class="lead-in">$\inf_x (A^T\nu)^Tx$ 계산.</span> $x$에 대해 affine이므로 $\inf_x (A^T\nu)^Tx = 0$ (if $A^T\nu = 0$), 아니면 $-\infty$.</p>
+          <p><span class="lead-in">$\inf_y\bigl(\|y\| - \nu^Ty\bigr)$ 계산.</span> conjugate function 공식 $\inf_y(f(y) - \nu^Ty) = -\sup_y(\nu^Ty - f(y)) = -f^*(\nu)$와 6절의 결과를 쓰면</p>
+          $$\inf_y\bigl(\|y\| - \nu^Ty\bigr) = -f^*(\nu) = \begin{cases} 0 & \|\nu\|_* \le 1 \\ -\infty & \text{otherwise.} \end{cases}$$
+          <p><span class="lead-in">dual function과 dual problem.</span> 두 결과를 합치면 $g(\nu)$가 유한한 것은 $A^T\nu = 0$이고 $\|\nu\|_* \le 1$일 때뿐이며, 이 조건이 그대로 dual problem의 constraint가 된다.</p>
+          $$g(\nu) = \begin{cases} -b^T\nu & A^T\nu = 0,\ \|\nu\|_* \le 1 \\ -\infty & \text{otherwise} \end{cases} \qquad\Longrightarrow\qquad \begin{array}{ll} \text{maximize} & -b^T\nu \\ \text{subject to} & A^T\nu = 0, \quad \|\nu\|_* \le 1. \end{array}$$
+          <p><span class="lead-in">변수 치환 $\nu = -\mu$.</span> objective에 $-1$을 곱하는 것(maximize ↔ minimize가 바뀜)이 아니라, <strong>변수 이름만 바꾸는 것</strong>이므로 maximize는 그대로 유지된다. $\nu = -\mu$를 대입하면</p>
+          $$-b^T\nu = -b^T(-\mu) = b^T\mu, \qquad A^T\nu = 0 \iff A^T\mu = 0, \qquad \|\nu\|_* = \|-\mu\|_* = \|\mu\|_*$$
+          <p>(norm은 $\|-v\| = \|v\|$를 만족한다). 따라서 흔히 쓰는 형태</p>
+          $$\text{maximize}\quad b^T\mu \qquad \text{subject to}\quad A^T\mu = 0, \quad \|\mu\|_* \le 1$$
+          <p>를 얻는다. $\nu$가 feasible이면 $\mu = -\nu$도 feasible이고 objective 값이 같으므로 optimal value도 같다. (만약 objective에 $-1$을 곱했다면 “minimize $b^T\nu$”가 되며, 이는 같은 문제를 다른 방식으로 쓴 것이고 optimal value의 부호가 바뀐다.) <strong>핵심:</strong> 6절에서 구한 “norm의 conjugate = dual norm unit ball의 indicator function”이 dual problem의 constraint $\|\nu\|_* \le 1$로 그대로 나타난다. 예를 들어 $\ell_1$ approximation의 dual에는 $\|\nu\|_\infty \le 1$, $\ell_\infty$ approximation의 dual에는 $\|\nu\|_1 \le 1$이 나온다.</p>
+        </section>
+
+        <section id="sA">
+          <h2><span class="num">A.</span>Least-squares의 closed-form 해 유도</h2>
+          $$\text{minimize}\quad f(x) = \|Ax - b\|_2^2, \qquad A \in \R^{m\times n},\ \mathbf{rank}\,A = n\ (m \ge n).$$
+          <p>결론부터 쓰면 optimal solution은 <strong>normal equations</strong> $A^TAx = A^Tb$의 해이고,</p>
+          $$x^\star = (A^TA)^{-1}A^Tb.$$
+          <p>두 가지 방법으로 유도한다. (본문 1절 <a class="xref" href="#s1">[→ 1절]</a>에서 이 결과를 사용한다.)</p>
+
+          <h3 id="sA1"><span class="num">A.1</span>미분을 이용한 유도</h3>
+          <p><span class="lead-in">1단계: objective function을 펼친다.</span></p>
+          $$f(x) = (Ax - b)^T(Ax - b) = x^TA^TAx - 2b^TAx + b^Tb.$$
+          <p>($x^TA^Tb$와 $b^TAx$는 스칼라이고 서로의 transpose이므로 같은 값이라서 합쳐진다.)</p>
+          <p><span class="lead-in">2단계: gradient를 구한다.</span> 다음 두 공식을 쓴다 ($P$는 symmetric):</p>
+          $$\nabla_x\bigl(x^TPx\bigr) = 2Px, \qquad \nabla_x\bigl(c^Tx\bigr) = c.$$
+          <p>$P = A^TA$ (symmetric), $c = A^Tb$로 두면</p>
+          $$\nabla f(x) = 2A^TAx - 2A^Tb.$$
+          <p><span class="lead-in">3단계: gradient를 0으로 놓는다.</span></p>
+          $$2A^TAx - 2A^Tb = 0 \iff A^TAx = A^Tb \qquad \text{(normal equations).}$$
+          <p><span class="lead-in">4단계: $A^TA$가 invertible임을 보인다.</span> $A^TAz = 0$이라 하자. 양변에 $z^T$를 곱하면</p>
+          $$0 = z^TA^TAz = \|Az\|_2^2 \implies Az = 0.$$
+          <p>$\mathbf{rank}\,A = n$이면 $A$의 열들이 linearly independent이므로 $Az = 0 \Rightarrow z = 0$. 따라서 $A^TA$의 null space는 $\{0\}$이고 invertible이다. (같은 계산으로 $z \ne 0$이면 $z^TA^TAz \gt 0$, 즉 $A^TA \succ 0$.) 그러므로</p>
+          $$x^\star = (A^TA)^{-1}A^Tb.$$
+          <p><span class="lead-in">5단계: 이 점이 정말 최소점인 이유.</span> Hessian이</p>
+          $$\nabla^2 f(x) = 2A^TA \succ 0$$
+          <p>이므로 $f$는 (strongly) convex이다. convex function에서는 gradient가 0인 점이 global minimum이고, strongly convex이므로 그 점이 unique하다.</p>
+
+          <h3 id="sA2"><span class="num">A.2</span>기하(orthogonality)를 이용한 유도</h3>
+          <p><span class="lead-in">1단계: 무엇을 찾는가.</span> 1절의 그림처럼 $Ax$는 column space $\mathcal{R}(A)$ 위의 점이고, $b$에 가장 가까운 점 $Ax^\star$를 찾는다. 평면 위에서 한 점에 가장 가까운 점은 <strong>orthogonal projection</strong>이므로, residual $r = Ax^\star - b$가 $\mathcal{R}(A)$에 orthogonal해야 한다.</p>
+          <p><span class="lead-in">2단계: orthogonality를 식으로.</span> $r \perp \mathcal{R}(A)$는 $r$이 $A$의 모든 열 $a_1, \dots, a_n$과 orthogonal하다는 뜻이다 ($\mathcal{R}(A)$가 열들의 span이므로):</p>
+          $$a_j^T(Ax^\star - b) = 0 \quad (j = 1, \dots, n) \iff A^T(Ax^\star - b) = 0.$$
+          <p>($A^Tr$의 $j$번째 성분이 바로 $a_j^Tr$이다.) 이것은 A.1의 normal equations와 같다.</p>
+          <p><span class="lead-in">3단계: 정말 최소인지 (Pythagoras).</span> $x^\star$가 normal equations를 만족한다고 하자. 임의의 $x$에 대해</p>
+          $$Ax - b = \underbrace{A(x - x^\star)}_{\in\,\mathcal{R}(A)} + \underbrace{(Ax^\star - b)}_{\perp\,\mathcal{R}(A)}$$
+          <p>이고 두 벡터가 orthogonal하므로 (cross term $2(x - x^\star)^TA^T(Ax^\star - b) = 0$)</p>
+          $$\|Ax - b\|_2^2 = \|A(x - x^\star)\|_2^2 + \|Ax^\star - b\|_2^2 \;\ge\; \|Ax^\star - b\|_2^2.$$
+          <p>등호는 $A(x - x^\star) = 0$, 즉 ($\mathbf{rank}\,A = n$이므로) $x = x^\star$일 때만 성립한다. 따라서 $x^\star$가 unique한 최소점이다.</p>
+
+          <h3 id="sA3"><span class="num">A.3</span>정리</h3>
+          <ul>
+            <li>미분 관점: gradient $= 0 \Rightarrow$ normal equations. Convexity가 global minimum을 보장한다.</li>
+            <li>기하 관점: residual이 column space에 orthogonal $\Rightarrow$ 같은 normal equations. Pythagorean theorem이 최소성을 보장한다.</li>
+            <li>$\mathbf{rank}\,A = n$ (열들이 linearly independent)이 $A^TA$의 invertibility, 즉 해의 uniqueness를 보장한다. 이 조건이 없으면 normal equations의 해가 무수히 많다.</li>
+          </ul>
+        </section>
+
+        <p class="back"><a href="../notes.html">← All notes</a></p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer" lang="en">
+    <span>Minkyu Cha, POSTECH, Pohang</span>
+    <ul>
+      <li><a href="mailto:mkcha@postech.ac.kr">Email</a></li>
+      <li><a href="https://spac.postech.ac.kr/spac/index.do">SPaC Lab</a></li>
+      <li><a href="https://github.com/realmkcha-coder">GitHub</a></li>
+    </ul>
+  </footer>
+
+</div>
+</body>
+</html>
